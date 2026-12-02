@@ -751,12 +751,23 @@ canvas {
 }
 
 .profile-page-heading,
-.admin-dashboard-heading,
+.admin-dashboard-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(220, 229, 239, 0.9);
+    border-radius: 1rem;
+    background: linear-gradient(115deg, #fff, #f1f7fd);
+    box-shadow: 0 8px 24px rgba(23, 43, 77, 0.07);
+}
+
 .admin-page-heading {
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
     padding: 1.25rem 1.5rem;
     border: 1px solid rgba(220, 229, 239, 0.9);
     border-radius: 1rem;
@@ -3350,13 +3361,12 @@ body:not(.calendar-page) footer .container {
     font-size: 1.2rem;
 }
 
-/* Consistent spacing from fixed-top navbar on admin pages */
-.admin-forecast-page main > .container > .admin-page-heading:first-child,
-.admin-forecast-page main > .container > .forecast-hero:first-child,
-.admin-reservations-page main > .container-fluid > .admin-page-heading:first-child,
-.admin-form-page main > .container > .admin-page-heading:first-child,
-.admin-schedules-page main > .container-fluid > .admin-page-heading:first-child {
-    margin-top: 1rem;
+/* Admin pages with fixed-top navbar need padding to clear navbar + match dashboard visual spacing */
+.admin-forecast-page main,
+.admin-reservations-page main,
+.admin-form-page main,
+.admin-schedules-page main {
+    padding-top: 5rem !important;
 }
 
 .admin-dashboard-actions {

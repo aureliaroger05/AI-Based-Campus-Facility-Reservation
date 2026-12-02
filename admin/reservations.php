@@ -102,7 +102,7 @@ $reservationsByMonth = $groupReservationsByMonth($reservations);
 $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
 ?>
 
-<main class="admin-reservations-main" style="padding-top: 100px;">
+<main class="admin-reservations-main">
 <div class="container-fluid admin-reservations-content">
     <div class="admin-page-heading">
         <span class="admin-heading-icon"><i class="bi bi-calendar2-check"></i></span>

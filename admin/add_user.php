@@ -46,7 +46,7 @@ require '../header.php';
     </div>
 </nav>
 
-<main class="py-4 admin-form-main" style="padding-top: 100px;">
+<main class="py-4 admin-form-main">
     <div class="container admin-form-container">
         <div class="admin-page-heading">
             <span class="admin-heading-icon"><i class="bi bi-person-plus"></i></span>

@@ -131,7 +131,7 @@ require '../header.php';
     </div>
 </nav>
 
-<main class="admin-schedules-main" style="padding-top: 100px;">
+<main class="admin-schedules-main">
     <div class="container-fluid admin-schedules-content">
         <div class="admin-page-heading">
             <span class="admin-heading-icon"><i class="bi bi-calendar3"></i></span>

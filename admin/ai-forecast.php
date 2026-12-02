@@ -121,7 +121,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
     </div>
 </nav>
 
-<main class="py-4 admin-forecast-main" style="padding-top: 100px;">
+<main class="py-4 admin-forecast-main">
     <div class="container admin-forecast-content">
         <section class="forecast-hero">
             <div class="forecast-hero-copy">
