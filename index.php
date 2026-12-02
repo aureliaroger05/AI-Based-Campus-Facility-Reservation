@@ -1162,7 +1162,7 @@ function formatTimeRange(range) {
     function updateReservationSubmissionState() {
         reservationSubmitButton.disabled = false;
         reservationPolicyNote.textContent =
-            'Reservations must be booked at least 3 days ahead.';
+            'Reservations can be submitted anytime. Admin confirmation is only available during working hours (8 AM - 5 PM Manila time).';
     }
 
     function updateReservationTimeOptions() {
