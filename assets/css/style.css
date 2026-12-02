@@ -3352,6 +3352,7 @@ body:not(.calendar-page) footer .container {
 
 /* Consistent spacing from fixed-top navbar on admin pages */
 .admin-forecast-page main > .container > .admin-page-heading:first-child,
+.admin-forecast-page main > .container > .forecast-hero:first-child,
 .admin-reservations-page main > .container-fluid > .admin-page-heading:first-child,
 .admin-form-page main > .container > .admin-page-heading:first-child,
 .admin-schedules-page main > .container-fluid > .admin-page-heading:first-child {
