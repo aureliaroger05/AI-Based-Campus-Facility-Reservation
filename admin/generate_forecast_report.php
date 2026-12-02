@@ -9,6 +9,12 @@ if (!isLoggedIn() || !isAdmin()) {
 require_once '../ai_forecast.php';
 require_once '../config.php';
 require_once '../facilities.php';
+require_once '../vendor/autoload.php';
+
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Style\Table;
+use PhpOffice\PhpWord\Style\Font;
+use PhpOffice\PhpWord\Style\Paragraph;
 
 $forecasts = getAllForecasts();
 $facilityNames = [];
@@ -120,44 +126,50 @@ $endDate = $startDate->modify("+{$forecastWindow} days");
 $reportYear = $startDate->format('Y');
 $avgDailyUsage = $forecastPointCount > 0 ? round($annualTotal / $forecastPointCount) : 0;
 
-function rtfEscape($text) {
-    $text = str_replace('\\', '\\\\', $text);
-    $text = str_replace('{', '\\{', $text);
-    $text = str_replace('}', '\\}', $text);
-    return $text;
-}
+$phpWord = new PhpWord();
 
-$rtf = "{\\rtf1\\ansi\\deff0 {\\fonttbl {\\f0 Calibri;}{\\f1 Calibri Light;}{\\f2 Consolas;}{\\f3 Segoe UI;}}";
-$rtf .= "{\\colortbl;";
-$rtf .= "\\red0\\green51\\blue102;";      // 1 - Dark Navy #003366 (primary headers)
-$rtf .= "\\red0\\green102\\blue153;";     // 2 - Medium Blue #006699 (sub headers)
-$rtf .= "\\red255\\green255\\blue255;";   // 3 - White
-$rtf .= "\\red230\\green240\\blue250;";   // 4 - Light Blue #E6F0FA (alt row)
-$rtf .= "\\red245\\green248\\blue252;";   // 5 - Very Light Blue #F5F8FC (card bg)
-$rtf .= "\\red220\\green230\\blue242;";   // 6 - Border Gray #DCE6F2
-$rtf .= "\\red253\\green135\\blue160;";   // 7 - Alert Pink #FD87A0 (peak highlights)
-$rtf .= "\\red80\\green90\\blue100;";     // 8 - Dark Gray text #505A64
-$rtf .= "\\red100\\green115\\blue135;";   // 9 - Medium Gray #647387
-$rtf .= "}";
-$rtf .= "\\paperw12240\\paperh15840\\margl1080\\margr1080\\margt1080\\margb1080";
-$rtf .= "\\deftab720\\fs22\\f0\\cb3 ";
+$sectionStyle = [
+    'marginLeft' => 720,
+    'marginRight' => 720,
+    'marginTop' => 720,
+    'marginBottom' => 720,
+];
+$section = $phpWord->addSection($sectionStyle);
 
-$rtf .= "\\pard\\qc\\b\\fs44\\cf1 ACLC Reservation System\\b0\\fs22\\cf0\\par";
-$rtf .= "\\pard\\qc\\brdrb\\brdrs\\brdrw15\\brsp120\\brdrcf2\\fs18\\cf2 Annual Facility Usage Forecast Report\\cf0\\par";
-$rtf .= "\\par";
-$rtf .= "\\pard\\qc\\fs22\\cf9 " . $reportYear . " Forecast Outlook \\u8212\\u8201 90-Day Projection\\cf0\\par";
-$rtf .= "\\par";
-$rtf .= "\\pard\\qc\\brdrb\\brdrs\\brdrw10\\brsp80\\brdrcf6\\fs18 Generated: " . rtfEscape(date('F j, Y \\a\\t g:i A')) . "\\par";
-$rtf .= "\\par\\par";
+$headerFont = ['name' => 'Calibri', 'bold' => true, 'color' => '003366', 'size' => 20];
+$subHeaderFont = ['name' => 'Calibri', 'bold' => true, 'color' => '006699', 'size' => 14];
+$titleFont = ['name' => 'Calibri', 'bold' => true, 'color' => '003366', 'size' => 26];
+$bodyFont = ['name' => 'Calibri', 'size' => 11];
+$smallFont = ['name' => 'Calibri', 'size' => 10, 'color' => '647387'];
+$tableHeaderFont = ['name' => 'Calibri', 'bold' => true, 'color' => 'FFFFFF', 'size' => 10];
+$tableCellFont = ['name' => 'Calibri', 'size' => 9];
+$tableCellBoldFont = ['name' => 'Calibri', 'bold' => true, 'size' => 9];
 
-$rtf .= "\\pard\\b\\fs30\\cf1 Executive Summary\\b0\\fs22\\cf0\\par";
-$rtf .= "\\par";
+$tableStyle = [
+    'borderSize' => 6,
+    'borderColor' => 'DCE6F2',
+    'cellMargin' => 60,
+    'alignment' => Table::ALIGN_CENTER,
+    'width' => 100 * 50,
+    'unit' => TblWidth::PERCENT,
+];
 
-$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh320";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3200";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx5500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
-$rtf .= "\\b\\cf3 KPI\\cf0\\b0\\cell\\b\\cf3 Value\\cf0\\b0\\cell\\b\\cf3 Description\\cf0\\b0\\cell\\row";
+$headerRowStyle = ['bgColor' => '003366'];
+$altRowStyle = ['bgColor' => 'E6F0FA'];
+$whiteRowStyle = ['bgColor' => 'FFFFFF'];
+
+$section->addText('ACLC Reservation System', $headerFont, ['alignment' => 'center', 'spaceAfter' => 60]);
+$section->addText('Annual Facility Usage Forecast Report', $titleFont, ['alignment' => 'center', 'spaceAfter' => 120]);
+$section->addText("{$reportYear} Forecast Outlook \u2014 90-Day Projection", $subHeaderFont, ['alignment' => 'center', 'spaceAfter' => 120]);
+$section->addText('Generated: ' . date('F j, Y \a\t g:i A'), $smallFont, ['alignment' => 'center', 'spaceAfter' => 240]);
+
+$section->addText('Executive Summary', $headerFont, ['spaceBefore' => 120, 'spaceAfter' => 120]);
+
+$kpiTable = $section->addTable($tableStyle);
+$kpiTable->addRow();
+$kpiTable->addCell(2000, $headerRowStyle)->addText('KPI', $tableHeaderFont, ['alignment' => 'center']);
+$kpiTable->addCell(3500, $headerRowStyle)->addText('Value', $tableHeaderFont, ['alignment' => 'center']);
+$kpiTable->addCell(5000, $headerRowStyle)->addText('Description', $tableHeaderFont, ['alignment' => 'center']);
 
 $kpiRows = [
     ['Facilities Tracked', (string)$forecastFacilityCount, 'Active facilities with historical usage data'],
@@ -169,176 +181,169 @@ $kpiRows = [
     ['Methodology', 'Weekday averages + 5% growth', 'Based on last 30 usage-log dates per facility'],
 ];
 
-foreach ($kpiRows as $row) {
-    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh280";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx3200";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx5500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx12240";
-    $rtf .= rtfEscape($row[0]) . "\\cell";
-    $rtf .= "\\b\\qc " . rtfEscape($row[1]) . "\\b0\\cell";
-    $rtf .= "\\cf9 " . rtfEscape($row[2]) . "\\cf0\\cell\\row";
+foreach ($kpiRows as $i => $row) {
+    $rowStyle = $i % 2 === 0 ? $whiteRowStyle : $altRowStyle;
+    $kpiTable->addRow();
+    $kpiTable->addCell(2000, $rowStyle)->addText($row[0], $tableCellFont);
+    $kpiTable->addCell(3500, $rowStyle)->addText($row[1], $tableCellBoldFont, ['alignment' => 'center']);
+    $kpiTable->addCell(5000, $rowStyle)->addText($row[2], $tableCellFont, ['alignment' => 'left']);
 }
-$rtf .= "}\\par\\par";
 
-$rtf .= "\\pard\\b\\fs30\\cf1 Annual Facility Ranking\\b0\\fs22\\cf0\\par";
-$rtf .= "\\par";
+$section->addText('Annual Facility Ranking', $headerFont, ['spaceBefore' => 240, 'spaceAfter' => 120]);
 
-$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh320";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx1000";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3800";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx6500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx9500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
-$rtf .= "\\b\\cf3 Rank\\cf0\\b0\\cell\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Total Projected\\cf0\\b0\\cell\\b\\cf3 Peak Day (Usage)\\cf0\\b0\\cell\\b\\cf3 Utilization %\\cf0\\b0\\cell\\row";
+$rankTable = $section->addTable($tableStyle);
+$rankTable->addRow();
+$rankTable->addCell(1000, $headerRowStyle)->addText('Rank', $tableHeaderFont, ['alignment' => 'center']);
+$rankTable->addCell(3000, $headerRowStyle)->addText('Facility', $tableHeaderFont, ['alignment' => 'center']);
+$rankTable->addCell(2500, $headerRowStyle)->addText('Total Projected', $tableHeaderFont, ['alignment' => 'center']);
+$rankTable->addCell(3000, $headerRowStyle)->addText('Peak Day (Usage)', $tableHeaderFont, ['alignment' => 'center']);
+$rankTable->addCell(1500, $headerRowStyle)->addText('Utilization %', $tableHeaderFont, ['alignment' => 'center']);
 
 $rank = 1;
 foreach ($annualFacilityTotals as $facility) {
-    $peakDate = $facility['peak_date'] ? date('D, M j, Y', strtotime($facility['peak_date'])) : '\u8212';
+    $peakDate = $facility['peak_date'] ? date('D, M j, Y', strtotime($facility['peak_date'])) : '\u2014';
     $utilPct = $annualTotal > 0 ? round(($facility['total'] / $annualTotal) * 100, 1) : 0;
-    $bg = $rank % 2 === 0 ? '\\clcbpat4' : '';
-    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh280";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx1000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx3800";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx6500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx9500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx12240";
-    $rtf .= "\\b\\qc " . rtfEscape((string)$rank) . "\\b0\\cell";
-    $rtf .= rtfEscape($facility['name']) . "\\cell";
-    $rtf .= "\\b\\qr " . rtfEscape(number_format((int)$facility['total'])) . "\\b0\\cell";
-    $rtf .= "\\cf7 " . rtfEscape($peakDate . ' (' . (int)$facility['peak_usage'] . ')') . "\\cf0\\cell";
-    $rtf .= "\\qc " . rtfEscape((string)$utilPct . '%') . "\\cell\\row";
+    $rowStyle = $rank % 2 === 0 ? $altRowStyle : $whiteRowStyle;
+    
+    $rankTable->addRow();
+    $rankTable->addCell(1000, $rowStyle)->addText((string)$rank, $tableCellFont, ['alignment' => 'center']);
+    $rankTable->addCell(3000, $rowStyle)->addText($facility['name'], $tableCellFont);
+    $rankTable->addCell(2500, $rowStyle)->addText(number_format((int)$facility['total']), $tableCellBoldFont, ['alignment' => 'right']);
+    $cell = $rankTable->addCell(3000, $rowStyle);
+    $cell->addText($peakDate . ' (' . (int)$facility['peak_usage'] . ')', $tableCellFont, ['alignment' => 'center']);
+    $rankTable->addCell(1500, $rowStyle)->addText((string)$utilPct . '%', $tableCellFont, ['alignment' => 'center']);
     $rank++;
 }
-$rtf .= "}\\par\\par";
 
-$rtf .= "\\pard\\page\\b\\fs30\\cf1 Monthly Detailed Breakdown\\b0\\fs22\\cf0\\par";
-$rtf .= "\\par";
-
-$monthNum = 1;
 $monthKeys = array_keys($monthlyForecasts);
+$monthNum = 1;
 foreach ($monthlyForecasts as $monthForecast) {
     $monthLabel = $monthForecast['label'];
-    $monthKey = $monthKeys[$monthNum - 1];
-
-    $rtf .= "\\pard\\b\\fs26\\cf1 Month " . $monthNum . ": " . rtfEscape($monthLabel) . "\\b0\\fs22\\cf0\\par";
-    $rtf .= "\\par";
-
-$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3200";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx5500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
-$rtf .= "\\b\\cf3 Summary Metric\\cf0\\b0\\cell\\b\\cf3 Value\\cf0\\b0\\cell\\b\\cf3 Details\\cf0\\b0\\cell\\row";
-
-$summaryRows = [
-    ['Monthly Total', number_format((int)$monthForecast['total']) . ' projected', 'Aggregate of all daily projections'],
-    ['Forecast Days', (string)(int)$monthForecast['days'], 'Unique dates in this month'],
-    ['Active Facilities', (string)count($monthForecast['facilities']), 'Facilities with projections this month'],
-    ['Avg Daily Total', $monthForecast['days'] > 0 ? number_format(round($monthForecast['total'] / $monthForecast['days'])) : '0', 'Mean across forecast days'],
-];
-
-foreach ($summaryRows as $row) {
-    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh260";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx3200";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx5500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx12240";
-    $rtf .= rtfEscape($row[0]) . "\\cell";
-    $rtf .= "\\b\\qc " . rtfEscape($row[1]) . "\\b0\\cell";
-    $rtf .= "\\cf9 " . rtfEscape($row[2]) . "\\cf0\\cell\\row";
-}
-$rtf .= "}\\par\\par";
-
-    $rtf .= "\\pard\\b\\fs24\\cf2 Facility Breakdown\\b0\\fs22\\cf0\\par";
-    $rtf .= "\\par";
-
-$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3200";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx5500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx8000";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx10500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
-$rtf .= "\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Total Projected\\cf0\\b0\\cell\\b\\cf3 Peak Day (Usage)\\cf0\\b0\\cell\\b\\cf3 Avg Daily\\cf0\\b0\\cell\\b\\cf3 Share %\\cf0\\b0\\cell\\row";
-
-foreach ($monthForecast['facilities'] as $facilityForecast) {
-    $peakDate = date('D, M j, Y', strtotime($facilityForecast['peak_date']));
-    $avgDaily = $facilityForecast['days'] > 0 ? round($facilityForecast['total'] / $facilityForecast['days']) : 0;
-    $sharePct = $monthForecast['total'] > 0 ? round(($facilityForecast['total'] / $monthForecast['total']) * 100, 1) : 0;
-    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh260";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx3200";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx5500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx8000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx10500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx12240";
-    $rtf .= rtfEscape($facilityForecast['name']) . "\\cell";
-    $rtf .= "\\b\\qr " . rtfEscape(number_format((int)$facilityForecast['total'])) . "\\b0\\cell";
-    $rtf .= "\\cf7 " . rtfEscape($peakDate . ' (' . (int)$facilityForecast['peak_usage'] . ')') . "\\cf0\\cell";
-    $rtf .= "\\qr " . rtfEscape(number_format($avgDaily)) . "\\cell";
-    $rtf .= "\\qc " . rtfEscape((string)$sharePct . '%') . "\\cell\\row";
-}
-$rtf .= "}\\par\\par";
-
-    $rtf .= "\\pard\\b\\fs24\\cf2 Daily Projections\\b0\\fs22\\cf0\\par";
-    $rtf .= "\\par";
-
-$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx2800";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx4800";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx6600";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx9000";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx11000";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
-$rtf .= "\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Date\\cf0\\b0\\cell\\b\\cf3 Day\\cf0\\b0\\cell\\b\\cf3 Projected Usage\\cf0\\b0\\cell\\b\\cf3 Utilization Level\\cf0\\b0\\cell\\row";
-
-$rowCount = 0;
-foreach ($monthForecast['rows'] as $reportRow) {
-    $bg = $rowCount % 2 === 0 ? '\\clcbpat4' : '';
-    $usage = (int)$reportRow['predicted_usage'];
-    $level = $usage === 0 ? 'None' : ($usage <= 2 ? 'Low' : ($usage <= 5 ? 'Medium' : 'High'));
-    $levelColor = $usage === 0 ? '\\cf9' : ($usage <= 2 ? '\\cf2' : ($usage <= 5 ? '\\cf1' : '\\cf7'));
-    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh240";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx2800";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx4800";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx6600";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx9000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx11000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx12240";
-    $rtf .= rtfEscape($reportRow['facility']) . "\\cell";
-    $rtf .= "\\qc " . rtfEscape(date('M j, Y', strtotime($reportRow['date']))) . "\\cell";
-    $rtf .= "\\qc " . rtfEscape($reportRow['day_name']) . "\\cell";
-    $rtf .= "\\b\\qr " . rtfEscape(number_format($usage)) . "\\b0\\cell";
-    $rtf .= $levelColor . "\\qc " . rtfEscape($level) . "\\cf0\\cell\\row";
-    $rowCount++;
-}
-$rtf .= "}\\par\\par";
-
-    if ($monthNum < count($monthlyForecasts)) {
-        $rtf .= "\\page";
+    
+    if ($monthNum > 1) {
+        $section->addPageBreak();
     }
+    
+    $section->addText("Month {$monthNum}: {$monthLabel}", ['name' => 'Calibri', 'bold' => true, 'color' => '003366', 'size' => 16], ['spaceBefore' => 120, 'spaceAfter' => 120]);
+
+    $section->addText('Summary', ['name' => 'Calibri', 'bold' => true, 'color' => '006699', 'size' => 13], ['spaceBefore' => 60, 'spaceAfter' => 60]);
+
+    $summaryTable = $section->addTable($tableStyle);
+    $summaryTable->addRow();
+    $summaryTable->addCell(3000, $headerRowStyle)->addText('Summary Metric', $tableHeaderFont, ['alignment' => 'center']);
+    $summaryTable->addCell(3500, $headerRowStyle)->addText('Value', $tableHeaderFont, ['alignment' => 'center']);
+    $summaryTable->addCell(3500, $headerRowStyle)->addText('Details', $tableHeaderFont, ['alignment' => 'center']);
+
+    $summaryRows = [
+        ['Monthly Total', number_format((int)$monthForecast['total']) . ' projected', 'Aggregate of all daily projections'],
+        ['Forecast Days', (string)(int)$monthForecast['days'], 'Unique dates in this month'],
+        ['Active Facilities', (string)count($monthForecast['facilities']), 'Facilities with projections this month'],
+        ['Avg Daily Total', $monthForecast['days'] > 0 ? number_format(round($monthForecast['total'] / $monthForecast['days'])) : '0', 'Mean across forecast days'],
+    ];
+
+    foreach ($summaryRows as $i => $row) {
+        $rowStyle = $i % 2 === 0 ? $whiteRowStyle : $altRowStyle;
+        $summaryTable->addRow();
+        $summaryTable->addCell(3000, $rowStyle)->addText($row[0], $tableCellFont);
+        $summaryTable->addCell(3500, $rowStyle)->addText($row[1], $tableCellBoldFont, ['alignment' => 'center']);
+        $summaryTable->addCell(3500, $rowStyle)->addText($row[2], $tableCellFont);
+    }
+
+    $section->addText('Facility Breakdown', ['name' => 'Calibri', 'bold' => true, 'color' => '006699', 'size' => 13], ['spaceBefore' => 120, 'spaceAfter' => 60]);
+
+    $facilityTable = $section->addTable($tableStyle);
+    $facilityTable->addRow();
+    $facilityTable->addCell(2500, $headerRowStyle)->addText('Facility', $tableHeaderFont, ['alignment' => 'center']);
+    $facilityTable->addCell(2000, $headerRowStyle)->addText('Total Projected', $tableHeaderFont, ['alignment' => 'center']);
+    $facilityTable->addCell(2500, $headerRowStyle)->addText('Peak Day (Usage)', $tableHeaderFont, ['alignment' => 'center']);
+    $facilityTable->addCell(1500, $headerRowStyle)->addText('Avg Daily', $tableHeaderFont, ['alignment' => 'center']);
+    $facilityTable->addCell(1500, $headerRowStyle)->addText('Share %', $tableHeaderFont, ['alignment' => 'center']);
+
+    foreach ($monthForecast['facilities'] as $i => $facilityForecast) {
+        $peakDate = date('D, M j, Y', strtotime($facilityForecast['peak_date']));
+        $avgDaily = $facilityForecast['days'] > 0 ? round($facilityForecast['total'] / $facilityForecast['days']) : 0;
+        $sharePct = $monthForecast['total'] > 0 ? round(($facilityForecast['total'] / $monthForecast['total']) * 100, 1) : 0;
+        $rowStyle = $i % 2 === 0 ? $whiteRowStyle : $altRowStyle;
+        
+        $facilityTable->addRow();
+        $facilityTable->addCell(2500, $rowStyle)->addText($facilityForecast['name'], $tableCellFont);
+        $facilityTable->addCell(2000, $rowStyle)->addText(number_format((int)$facilityForecast['total']), $tableCellBoldFont, ['alignment' => 'right']);
+        $cell = $facilityTable->addCell(2500, $rowStyle);
+        $cell->addText($peakDate . ' (' . (int)$facilityForecast['peak_usage'] . ')', $tableCellFont, ['alignment' => 'center']);
+        $facilityTable->addCell(1500, $rowStyle)->addText(number_format($avgDaily), $tableCellFont, ['alignment' => 'right']);
+        $facilityTable->addCell(1500, $rowStyle)->addText((string)$sharePct . '%', $tableCellFont, ['alignment' => 'center']);
+    }
+
+    $section->addText('Daily Projections', ['name' => 'Calibri', 'bold' => true, 'color' => '006699', 'size' => 13], ['spaceBefore' => 120, 'spaceAfter' => 60]);
+
+    $dailyTable = $section->addTable($tableStyle);
+    $dailyTable->addRow();
+    $dailyTable->addCell(2000, $headerRowStyle)->addText('Facility', $tableHeaderFont, ['alignment' => 'center']);
+    $dailyTable->addCell(1800, $headerRowStyle)->addText('Date', $tableHeaderFont, ['alignment' => 'center']);
+    $dailyTable->addCell(1500, $headerRowStyle)->addText('Day', $tableHeaderFont, ['alignment' => 'center']);
+    $dailyTable->addCell(1800, $headerRowStyle)->addText('Projected Usage', $tableHeaderFont, ['alignment' => 'center']);
+    $dailyTable->addCell(1800, $headerRowStyle)->addText('Utilization Level', $tableHeaderFont, ['alignment' => 'center']);
+
+    $rowCount = 0;
+    foreach ($monthForecast['rows'] as $reportRow) {
+        $usage = (int)$reportRow['predicted_usage'];
+        $level = $usage === 0 ? 'None' : ($usage <= 2 ? 'Low' : ($usage <= 5 ? 'Medium' : 'High'));
+        $levelColor = $usage === 0 ? '647387' : ($usage <= 2 ? '006699' : ($usage <= 5 ? '003366' : 'FD87A0'));
+        $rowStyle = $rowCount % 2 === 0 ? $whiteRowStyle : $altRowStyle;
+        
+        $dailyTable->addRow();
+        $dailyTable->addCell(2000, $rowStyle)->addText($reportRow['facility'], $tableCellFont);
+        $dailyTable->addCell(1800, $rowStyle)->addText(date('M j, Y', strtotime($reportRow['date'])), $tableCellFont, ['alignment' => 'center']);
+        $dailyTable->addCell(1500, $rowStyle)->addText($reportRow['day_name'], $tableCellFont, ['alignment' => 'center']);
+        $dailyTable->addCell(1800, $rowStyle)->addText(number_format($usage), $tableCellBoldFont, ['alignment' => 'right']);
+        $cell = $dailyTable->addCell(1800, $rowStyle);
+        $cell->addText($level, ['name' => 'Calibri', 'size' => 9, 'color' => $levelColor, 'bold' => true], ['alignment' => 'center']);
+        
+        $rowCount++;
+    }
+
     $monthNum++;
 }
 
-$rtf .= "\\pard\\page\\b\\fs30\\cf1 Methodology & Notes\\b0\\fs22\\cf0\\par";
-$rtf .= "\\par";
-$rtf .= "\\pard\\fi720 This forecast is generated using the following methodology:\\par\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Historical data is collected from the most recent 30 usage-log dates per facility.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Average usage is calculated per weekday (Monday through Sunday) to capture weekly patterns.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab A 5% growth adjustment factor is applied to account for anticipated trends.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Forecasts project 90 days forward from the current date (" . $startDate->format('F j, Y') . ").\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Monthly totals aggregate daily projections by calendar month.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Peak usage days are identified per facility per month for capacity planning.\\par\\par";
+$section->addPageBreak();
+$section->addText('Methodology & Notes', $headerFont, ['spaceBefore' => 120, 'spaceAfter' => 120]);
 
-$rtf .= "\\pard\\b\\fs22\\cf2 Important Notes:\\b0\\cf0\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Projections are estimates based on historical patterns and may not reflect actual future usage.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab External factors (holidays, events, maintenance) are not explicitly modeled.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab This report should be used for planning purposes alongside operational judgment.\\par";
-$rtf .= "\\pard\\fi720 \\bullet\\tab Regenerate monthly to incorporate latest reservation data.\\par\\par";
+$methodologyText = [
+    'This forecast is generated using the following methodology:',
+    '',
+    '\u2022 Historical data is collected from the most recent 30 usage-log dates per facility.',
+    '\u2022 Average usage is calculated per weekday (Monday through Sunday) to capture weekly patterns.',
+    '\u2022 A 5% growth adjustment factor is applied to account for anticipated trends.',
+    '\u2022 Forecasts project 90 days forward from the current date (' . $startDate->format('F j, Y') . ').',
+    '\u2022 Monthly totals aggregate daily projections by calendar month.',
+    '\u2022 Peak usage days are identified per facility per month for capacity planning.',
+    '',
+    'Important Notes:',
+    '\u2022 Projections are estimates based on historical patterns and may not reflect actual future usage.',
+    '\u2022 External factors (holidays, events, maintenance) are not explicitly modeled.',
+    '\u2022 This report should be used for planning purposes alongside operational judgment.',
+    '\u2022 Regenerate monthly to incorporate latest reservation data.',
+];
 
-$rtf .= "\\pard\\qc\\brdrt\\brdrs\\brdrw20\\brsp20\\brdrcf2\\fs18\\cf6";
-$rtf .= "End of Report \\u8212\\u8201 ACLC Reservation System \\u8212\\u8201 " . rtfEscape(date('F Y')) . "\\par";
-$rtf .= "}";
+foreach ($methodologyText as $line) {
+    if ($line === '') {
+        $section->addText('', $bodyFont);
+    } elseif (str_starts_with($line, '\u2022')) {
+        $section->addListItem($line, 0, $bodyFont, ['spaceAfter' => 60]);
+    } else {
+        $section->addText($line, $bodyFont, ['spaceAfter' => 60]);
+    }
+}
 
-ob_end_clean();
-header('Content-Type: application/rtf');
-header('Content-Disposition: attachment; filename="ACLC_Annual_Usage_Forecast_' . $reportYear . '_' . date('Y-m-d') . '.rtf"');
-header('Content-Length: ' . strlen($rtf));
-echo $rtf;
+$section->addText('', $smallFont, ['spaceBefore' => 240]);
+$section->addText('\u2014 End of Report \u2014 ACLC Reservation System \u2014 ' . date('F Y'), $smallFont, ['alignment' => 'center']);
+
+$filename = 'ACLC_Annual_Usage_Forecast_' . $reportYear . '_' . date('Y-m-d') . '.docx';
+
+header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+header('Content-Disposition: attachment; filename="' . $filename . '"');
+header('Cache-Control: max-age=0');
+
+$objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
+$objWriter->save('php://output');
 exit;

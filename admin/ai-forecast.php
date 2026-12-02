@@ -337,7 +337,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                     link.href = 'generate_forecast_report.php';
                     const today = new Date().toISOString().split('T')[0];
                     const year = new Date().getFullYear();
-                    link.download = 'ACLC_Annual_Usage_Forecast_' + year + '_' + today + '.rtf';
+                    link.download = 'ACLC_Annual_Usage_Forecast_' + year + '_' + today + '.docx';
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
