@@ -58,7 +58,7 @@ if (isset($_POST['save'])) {
 require '../header.php';
 ?>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
     <div class="container">
         <img src="../images/aclc logo.png" alt="ACLC Logo" class="navbar-aclc-logo"><a class="navbar-brand fw-bold" href="index.php"><i class="bi bi-building me-2"></i>ACLC Reservation</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -77,7 +77,7 @@ require '../header.php';
     </div>
 </nav>
 
-<main class="py-4 admin-form-main">
+<main class="py-4 admin-form-main" style="padding-top: 100px;">
     <div class="container admin-form-container">
         <div class="admin-page-heading">
             <span class="admin-heading-icon"><i class="bi bi-person-gear"></i></span>

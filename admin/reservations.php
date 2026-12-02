@@ -11,7 +11,7 @@ require '../header.php';
 $pdo = getDB();
 ?>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
     <div class="container">
         <img src="../images/aclc logo.png" alt="ACLC Logo" class="navbar-aclc-logo"><a class="navbar-brand fw-bold" href="index.php"><i class="bi bi-building me-2"></i>ACLC Reservation</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -102,7 +102,7 @@ $reservationsByMonth = $groupReservationsByMonth($reservations);
 $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
 ?>
 
-<main class="admin-reservations-main">
+<main class="admin-reservations-main" style="padding-top: 100px;">
 <div class="container-fluid admin-reservations-content">
     <div class="admin-page-heading">
         <span class="admin-heading-icon"><i class="bi bi-calendar2-check"></i></span>
