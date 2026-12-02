@@ -235,9 +235,16 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                             <div class="forecast-month-insight">
                                 <i class="bi bi-lightbulb"></i>
                                 <span>Peak demand: <strong><?php echo (int)max(array_column($monthForecast['facilities'], 'peak_usage')); ?></strong> on <strong><?php 
-                                    $peakFac = array_reduce($monthForecast['facilities'], function($a, $b) { return $b['peak_usage'] > $a['peak_usage'] ? $b : $a; });
-                                    echo htmlspecialchars(date('M j', strtotime($peakFac['peak_date'])), ENT_QUOTES, 'UTF-8');
-                                ?></strong> (<?php echo htmlspecialchars($peakFac['name'], ENT_QUOTES, 'UTF-8'); ?>)</span>
+                                    $peakFac = null;
+                                    if (!empty($monthForecast['facilities'])) {
+                                        $peakFac = array_reduce($monthForecast['facilities'], function($a, $b) { return $b['peak_usage'] > $a['peak_usage'] ? $b : $a; });
+                                    }
+                                    if ($peakFac) {
+                                        echo htmlspecialchars(date('M j', strtotime($peakFac['peak_date'])), ENT_QUOTES, 'UTF-8');
+                                    } else {
+                                        echo '—';
+                                    }
+                                ?></strong> (<?php echo $peakFac ? htmlspecialchars($peakFac['name'], ENT_QUOTES, 'UTF-8') : '—'; ?>)</span>
                             </div>
                         </article>
                     <?php endforeach; ?>
