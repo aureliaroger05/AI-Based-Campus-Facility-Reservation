@@ -100,7 +100,6 @@ foreach ($monthlyForecasts as &$monthForecast) {
 unset($monthForecast);
 
 $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
-$reportRowsJson = json_encode($reportRows, $reportJsonFlags);
 ?>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
@@ -171,8 +170,6 @@ $reportRowsJson = json_encode($reportRows, $reportJsonFlags);
                         type="button"
                         class="btn btn-primary"
                         id="generateForecastReport"
-                        aria-expanded="false"
-                        aria-controls="forecastDetailedReport"
                     >
                         <i class="bi bi-file-earmark-bar-graph me-2" aria-hidden="true"></i>Generate detailed report
                     </button>
@@ -203,48 +200,6 @@ $reportRowsJson = json_encode($reportRows, $reportJsonFlags);
                         </article>
                     <?php endforeach; ?>
                 </div>
-
-                <section class="forecast-detailed-report" id="forecastDetailedReport" hidden aria-labelledby="forecast-report-title">
-                    <div class="forecast-report-heading">
-                        <div>
-                            <span class="forecast-section-kicker">Generated report</span>
-                            <h3 id="forecast-report-title">Detailed facility demand</h3>
-                            <p>Daily projections are grouped into their forecast month and use up to 30 recent usage-log dates, averaged by weekday with a 5% adjustment.</p>
-                        </div>
-                        <button type="button" class="btn btn-outline-primary" id="downloadForecastReport">
-                            <i class="bi bi-download me-2" aria-hidden="true"></i>Download CSV
-                        </button>
-                    </div>
-
-                    <?php foreach ($monthlyForecasts as $monthForecast): ?>
-                        <section class="forecast-report-month">
-                            <div class="forecast-report-month-heading">
-                                <h4><?php echo htmlspecialchars($monthForecast['label'], ENT_QUOTES, 'UTF-8'); ?></h4>
-                                <span><?php echo (int)$monthForecast['total']; ?> projected · <?php echo count($monthForecast['rows']); ?> daily records</span>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-striped forecast-report-table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Facility</th>
-                                            <th scope="col">Forecast date</th>
-                                            <th scope="col" class="text-end">Projected usage</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($monthForecast['rows'] as $reportRow): ?>
-                                            <tr>
-                                                <td><?php echo htmlspecialchars($reportRow['facility'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                                <td><?php echo htmlspecialchars(date('D, M j, Y', strtotime($reportRow['date'])), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                <td class="text-end"><?php echo (int)$reportRow['predicted_usage']; ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
-                    <?php endforeach; ?>
-                </section>
             </section>
         <?php endif; ?>
 
@@ -370,48 +325,25 @@ $reportRowsJson = json_encode($reportRows, $reportJsonFlags);
         <script>
             (function () {
                 const generateButton = document.getElementById('generateForecastReport');
-                const report = document.getElementById('forecastDetailedReport');
-                const downloadButton = document.getElementById('downloadForecastReport');
-                if (!generateButton || !report || !downloadButton) {
+                if (!generateButton) {
                     return;
                 }
 
-                const reportRows = <?php echo $reportRowsJson; ?>;
                 generateButton.addEventListener('click', function () {
-                    const isExpanded = generateButton.getAttribute('aria-expanded') === 'true';
-                    report.hidden = isExpanded;
-                    generateButton.setAttribute('aria-expanded', String(!isExpanded));
-                    generateButton.innerHTML = isExpanded
-                        ? '<i class="bi bi-file-earmark-bar-graph me-2" aria-hidden="true"></i>Generate detailed report'
-                        : '<i class="bi bi-chevron-up me-2" aria-hidden="true"></i>Hide detailed report';
-                    if (!isExpanded) {
-                        report.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                });
+                    generateButton.disabled = true;
+                    generateButton.innerHTML = '<i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>Generating report...';
 
-                downloadButton.addEventListener('click', function () {
-                    const columns = ['Month', 'Facility', 'Forecast date', 'Projected usage'];
-                    const csvCell = function (value) {
-                        let text = String(value === null || value === undefined ? '' : value);
-                        if (/^[-=+@]/.test(text)) {
-                            text = "'" + text;
-                        }
-                        return '"' + text.replace(/"/g, '""') + '"';
-                    };
-                    const csvLines = [columns].concat(reportRows.map(function (row) {
-                        return [row.month, row.facility, row.date, row.predicted_usage];
-                    })).map(function (row) {
-                        return row.map(csvCell).join(',');
-                    });
-                    const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
-                    link.href = url;
-                    link.download = 'facility-usage-forecast.csv';
+                    link.href = 'generate_forecast_report.php';
+                    link.download = 'facility-usage-forecast-' + new Date().toISOString().split('T')[0] + '.rtf';
+                    document.body.appendChild(link);
                     link.click();
-                    window.setTimeout(function () {
-                        URL.revokeObjectURL(url);
-                    }, 1000);
+                    document.body.removeChild(link);
+
+                    setTimeout(function () {
+                        generateButton.disabled = false;
+                        generateButton.innerHTML = '<i class="bi bi-file-earmark-bar-graph me-2" aria-hidden="true"></i>Generate detailed report';
+                    }, 2000);
                 });
             })();
         </script>
