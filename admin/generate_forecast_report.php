@@ -154,9 +154,9 @@ $rtf .= "\\pard\\b\\fs30\\cf1 Executive Summary\\b0\\fs22\\cf0\\par";
 $rtf .= "\\par";
 
 $rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh320";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx3200";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx5500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx12240";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3200";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx5500";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
 $rtf .= "\\b\\cf3 KPI\\cf0\\b0\\cell\\b\\cf3 Value\\cf0\\b0\\cell\\b\\cf3 Description\\cf0\\b0\\cell\\row";
 
 $kpiRows = [
@@ -171,11 +171,11 @@ $kpiRows = [
 
 foreach ($kpiRows as $row) {
     $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh280";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx3200";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx5500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx12240";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx3200";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx5500";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx12240";
     $rtf .= rtfEscape($row[0]) . "\\cell";
-    $rtf .= "\\b " . rtfEscape($row[1]) . "\\b0\\cell";
+    $rtf .= "\\b\\qc " . rtfEscape($row[1]) . "\\b0\\cell";
     $rtf .= "\\cf9 " . rtfEscape($row[2]) . "\\cf0\\cell\\row";
 }
 $rtf .= "}\\par\\par";
@@ -184,11 +184,11 @@ $rtf .= "\\pard\\b\\fs30\\cf1 Annual Facility Ranking\\b0\\fs22\\cf0\\par";
 $rtf .= "\\par";
 
 $rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh320";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx1000";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx3800";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx6500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx9500";
-$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx12240";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx1000";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3800";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx6500";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx9500";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
 $rtf .= "\\b\\cf3 Rank\\cf0\\b0\\cell\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Total Projected\\cf0\\b0\\cell\\b\\cf3 Peak Day (Usage)\\cf0\\b0\\cell\\b\\cf3 Utilization %\\cf0\\b0\\cell\\row";
 
 $rank = 1;
@@ -197,16 +197,16 @@ foreach ($annualFacilityTotals as $facility) {
     $utilPct = $annualTotal > 0 ? round(($facility['total'] / $annualTotal) * 100, 1) : 0;
     $bg = $rank % 2 === 0 ? '\\clcbpat4' : '';
     $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh280";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx1000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx3800";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx6500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx9500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx12240";
-    $rtf .= "\\b " . rtfEscape((string)$rank) . "\\b0\\cell";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx1000";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx3800";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx6500";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx9500";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx12240";
+    $rtf .= "\\b\\qc " . rtfEscape((string)$rank) . "\\b0\\cell";
     $rtf .= rtfEscape($facility['name']) . "\\cell";
-    $rtf .= "\\b " . rtfEscape(number_format((int)$facility['total'])) . "\\b0\\cell";
+    $rtf .= "\\b\\qr " . rtfEscape(number_format((int)$facility['total'])) . "\\b0\\cell";
     $rtf .= "\\cf7 " . rtfEscape($peakDate . ' (' . (int)$facility['peak_usage'] . ')') . "\\cf0\\cell";
-    $rtf .= rtfEscape((string)$utilPct . '%') . "\\cell\\row";
+    $rtf .= "\\qc " . rtfEscape((string)$utilPct . '%') . "\\cell\\row";
     $rank++;
 }
 $rtf .= "}\\par\\par";
@@ -223,92 +223,92 @@ foreach ($monthlyForecasts as $monthForecast) {
     $rtf .= "\\pard\\b\\fs26\\cf1 Month " . $monthNum . ": " . rtfEscape($monthLabel) . "\\b0\\fs22\\cf0\\par";
     $rtf .= "\\par";
 
-    $rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx3200";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx5500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx12240";
-    $rtf .= "\\b\\cf3 Summary Metric\\cf0\\b0\\cell\\b\\cf3 Value\\cf0\\b0\\cell\\b\\cf3 Details\\cf0\\b0\\cell\\row";
+$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3200";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx5500";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
+$rtf .= "\\b\\cf3 Summary Metric\\cf0\\b0\\cell\\b\\cf3 Value\\cf0\\b0\\cell\\b\\cf3 Details\\cf0\\b0\\cell\\row";
 
-    $summaryRows = [
-        ['Monthly Total', number_format((int)$monthForecast['total']) . ' projected', 'Aggregate of all daily projections'],
-        ['Forecast Days', (string)(int)$monthForecast['days'], 'Unique dates in this month'],
-        ['Active Facilities', (string)count($monthForecast['facilities']), 'Facilities with projections this month'],
-        ['Avg Daily Total', $monthForecast['days'] > 0 ? number_format(round($monthForecast['total'] / $monthForecast['days'])) : '0', 'Mean across forecast days'],
-    ];
+$summaryRows = [
+    ['Monthly Total', number_format((int)$monthForecast['total']) . ' projected', 'Aggregate of all daily projections'],
+    ['Forecast Days', (string)(int)$monthForecast['days'], 'Unique dates in this month'],
+    ['Active Facilities', (string)count($monthForecast['facilities']), 'Facilities with projections this month'],
+    ['Avg Daily Total', $monthForecast['days'] > 0 ? number_format(round($monthForecast['total'] / $monthForecast['days'])) : '0', 'Mean across forecast days'],
+];
 
-    foreach ($summaryRows as $row) {
-        $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh260";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx3200";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx5500";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx12240";
-        $rtf .= rtfEscape($row[0]) . "\\cell";
-        $rtf .= "\\b " . rtfEscape($row[1]) . "\\b0\\cell";
-        $rtf .= "\\cf9 " . rtfEscape($row[2]) . "\\cf0\\cell\\row";
-    }
-    $rtf .= "}\\par\\par";
+foreach ($summaryRows as $row) {
+    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh260";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx3200";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx5500";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx12240";
+    $rtf .= rtfEscape($row[0]) . "\\cell";
+    $rtf .= "\\b\\qc " . rtfEscape($row[1]) . "\\b0\\cell";
+    $rtf .= "\\cf9 " . rtfEscape($row[2]) . "\\cf0\\cell\\row";
+}
+$rtf .= "}\\par\\par";
 
     $rtf .= "\\pard\\b\\fs24\\cf2 Facility Breakdown\\b0\\fs22\\cf0\\par";
     $rtf .= "\\par";
 
-    $rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx3200";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx5500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx8000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx10500";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx12240";
-    $rtf .= "\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Total Projected\\cf0\\b0\\cell\\b\\cf3 Peak Day (Usage)\\cf0\\b0\\cell\\b\\cf3 Avg Daily\\cf0\\b0\\cell\\b\\cf3 Share %\\cf0\\b0\\cell\\row";
+$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx3200";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx5500";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx8000";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx10500";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
+$rtf .= "\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Total Projected\\cf0\\b0\\cell\\b\\cf3 Peak Day (Usage)\\cf0\\b0\\cell\\b\\cf3 Avg Daily\\cf0\\b0\\cell\\b\\cf3 Share %\\cf0\\b0\\cell\\row";
 
-    foreach ($monthForecast['facilities'] as $facilityForecast) {
-        $peakDate = date('D, M j, Y', strtotime($facilityForecast['peak_date']));
-        $avgDaily = $facilityForecast['days'] > 0 ? round($facilityForecast['total'] / $facilityForecast['days']) : 0;
-        $sharePct = $monthForecast['total'] > 0 ? round(($facilityForecast['total'] / $monthForecast['total']) * 100, 1) : 0;
-        $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh260";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx3200";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx5500";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx8000";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx10500";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\cellx12240";
-        $rtf .= rtfEscape($facilityForecast['name']) . "\\cell";
-        $rtf .= "\\b " . rtfEscape(number_format((int)$facilityForecast['total'])) . "\\b0\\cell";
-        $rtf .= "\\cf7 " . rtfEscape($peakDate . ' (' . (int)$facilityForecast['peak_usage'] . ')') . "\\cf0\\cell";
-        $rtf .= rtfEscape(number_format($avgDaily)) . "\\cell";
-        $rtf .= rtfEscape((string)$sharePct . '%') . "\\cell\\row";
-    }
-    $rtf .= "}\\par\\par";
+foreach ($monthForecast['facilities'] as $facilityForecast) {
+    $peakDate = date('D, M j, Y', strtotime($facilityForecast['peak_date']));
+    $avgDaily = $facilityForecast['days'] > 0 ? round($facilityForecast['total'] / $facilityForecast['days']) : 0;
+    $sharePct = $monthForecast['total'] > 0 ? round(($facilityForecast['total'] / $monthForecast['total']) * 100, 1) : 0;
+    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh260";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx3200";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx5500";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx8000";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx10500";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clvertalc\\cellx12240";
+    $rtf .= rtfEscape($facilityForecast['name']) . "\\cell";
+    $rtf .= "\\b\\qr " . rtfEscape(number_format((int)$facilityForecast['total'])) . "\\b0\\cell";
+    $rtf .= "\\cf7 " . rtfEscape($peakDate . ' (' . (int)$facilityForecast['peak_usage'] . ')') . "\\cf0\\cell";
+    $rtf .= "\\qr " . rtfEscape(number_format($avgDaily)) . "\\cell";
+    $rtf .= "\\qc " . rtfEscape((string)$sharePct . '%') . "\\cell\\row";
+}
+$rtf .= "}\\par\\par";
 
     $rtf .= "\\pard\\b\\fs24\\cf2 Daily Projections\\b0\\fs22\\cf0\\par";
     $rtf .= "\\par";
 
-    $rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx2800";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx4800";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx6600";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx9000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx11000";
-    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\cellx12240";
-    $rtf .= "\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Date\\cf0\\b0\\cell\\b\\cf3 Day\\cf0\\b0\\cell\\b\\cf3 Projected Usage\\cf0\\b0\\cell\\b\\cf3 Utilization Level\\cf0\\b0\\cell\\row";
+$rtf .= "{\\trowd\\trgaph70\\trleft0\\trrh300";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx2800";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx4800";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx6600";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx9000";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx11000";
+$rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs\\clcbpat1\\clvertalc\\cellx12240";
+$rtf .= "\\b\\cf3 Facility\\cf0\\b0\\cell\\b\\cf3 Date\\cf0\\b0\\cell\\b\\cf3 Day\\cf0\\b0\\cell\\b\\cf3 Projected Usage\\cf0\\b0\\cell\\b\\cf3 Utilization Level\\cf0\\b0\\cell\\row";
 
-    $rowCount = 0;
-    foreach ($monthForecast['rows'] as $reportRow) {
-        $bg = $rowCount % 2 === 0 ? '\\clcbpat4' : '';
-        $usage = (int)$reportRow['predicted_usage'];
-        $level = $usage === 0 ? 'None' : ($usage <= 2 ? 'Low' : ($usage <= 5 ? 'Medium' : 'High'));
-        $levelColor = $usage === 0 ? '\\cf9' : ($usage <= 2 ? '\\cf2' : ($usage <= 5 ? '\\cf1' : '\\cf7'));
-        $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh240";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx2800";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx4800";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx6600";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx9000";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx11000";
-        $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\cellx12240";
-        $rtf .= rtfEscape($reportRow['facility']) . "\\cell";
-        $rtf .= rtfEscape(date('M j, Y', strtotime($reportRow['date']))) . "\\cell";
-        $rtf .= rtfEscape($reportRow['day_name']) . "\\cell";
-        $rtf .= "\\b " . rtfEscape(number_format($usage)) . "\\b0\\cell";
-        $rtf .= $levelColor . " " . rtfEscape($level) . "\\cf0\\cell\\row";
-        $rowCount++;
-    }
-    $rtf .= "}\\par\\par";
+$rowCount = 0;
+foreach ($monthForecast['rows'] as $reportRow) {
+    $bg = $rowCount % 2 === 0 ? '\\clcbpat4' : '';
+    $usage = (int)$reportRow['predicted_usage'];
+    $level = $usage === 0 ? 'None' : ($usage <= 2 ? 'Low' : ($usage <= 5 ? 'Medium' : 'High'));
+    $levelColor = $usage === 0 ? '\\cf9' : ($usage <= 2 ? '\\cf2' : ($usage <= 5 ? '\\cf1' : '\\cf7'));
+    $rtf .= "\\trowd\\trgaph70\\trleft0\\trrh240";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx2800";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx4800";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx6600";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx9000";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx11000";
+    $rtf .= "\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs" . $bg . "\\clvertalc\\cellx12240";
+    $rtf .= rtfEscape($reportRow['facility']) . "\\cell";
+    $rtf .= "\\qc " . rtfEscape(date('M j, Y', strtotime($reportRow['date']))) . "\\cell";
+    $rtf .= "\\qc " . rtfEscape($reportRow['day_name']) . "\\cell";
+    $rtf .= "\\b\\qr " . rtfEscape(number_format($usage)) . "\\b0\\cell";
+    $rtf .= $levelColor . "\\qc " . rtfEscape($level) . "\\cf0\\cell\\row";
+    $rowCount++;
+}
+$rtf .= "}\\par\\par";
 
     if ($monthNum < count($monthlyForecasts)) {
         $rtf .= "\\page";
