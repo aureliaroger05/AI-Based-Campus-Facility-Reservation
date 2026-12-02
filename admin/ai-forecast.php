@@ -234,11 +234,15 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                             </ul>
                             <div class="forecast-month-insight">
                                 <i class="bi bi-lightbulb"></i>
-                                <span>Peak demand: <strong><?php echo (int)max(array_column($monthForecast['facilities'], 'peak_usage')); ?></strong> on <strong><?php 
+                                <span>Peak demand: <strong><?php 
+                                    $peakUsage = 0;
                                     $peakFac = null;
                                     if (!empty($monthForecast['facilities'])) {
+                                        $peakUsage = (int)max(array_column($monthForecast['facilities'], 'peak_usage'));
                                         $peakFac = array_reduce($monthForecast['facilities'], function($a, $b) { return $b['peak_usage'] > $a['peak_usage'] ? $b : $a; });
                                     }
+                                    echo $peakUsage;
+                                ?></strong> on <strong><?php 
                                     if ($peakFac) {
                                         echo htmlspecialchars(date('M j', strtotime($peakFac['peak_date'])), ENT_QUOTES, 'UTF-8');
                                     } else {
