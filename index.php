@@ -1160,10 +1160,9 @@ function formatTimeRange(range) {
     }
 
     function updateReservationSubmissionState() {
-        const cutoffPassed = getManilaClock().time >= '17:00';
-        reservationSubmitButton.disabled = cutoffPassed;
+        reservationSubmitButton.disabled = false;
         reservationPolicyNote.textContent =
-            'Requests must be submitted before 5 PM and reservations must be booked at least 3 days ahead.';
+            'Reservations must be booked at least 3 days ahead.';
     }
 
     function updateReservationTimeOptions() {
@@ -1274,13 +1273,6 @@ function formatTimeRange(range) {
             if (form.elements.reserve_date.value < getMinimumBookingDate()) {
                 event.preventDefault();
                 alert('Reservations must be made at least 3 days before the reservation date.');
-                return;
-            }
-
-            if (getManilaClock().time >= '17:00') {
-                event.preventDefault();
-                updateReservationSubmissionState();
-                alert('The daily reservation cutoff is 5:00 PM Manila time. Submit your request before the cutoff.');
                 return;
             }
 
