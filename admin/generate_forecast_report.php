@@ -1,4 +1,5 @@
 <?php
+ob_start();
 require_once '../auth.php';
 if (!isLoggedIn() || !isAdmin()) {
     header('Location: ../login.php');
@@ -307,6 +308,7 @@ $rtf .= "\\pard\\qc\\brdrt\\brdrs\\brdrw20\\brsp20\\brdrcf2\\fs20";
 $rtf .= "End of Report \\emdash ACLC Reservation System \\emdash " . rtfEscape(date('F Y')) . "\\par";
 $rtf .= "}";
 
+ob_end_clean();
 header('Content-Type: application/rtf');
 header('Content-Disposition: attachment; filename="ACLC_Annual_Usage_Forecast_' . $reportYear . '_' . date('Y-m-d') . '.rtf"');
 header('Content-Length: ' . strlen($rtf));
