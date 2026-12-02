@@ -165,10 +165,6 @@ $recentReservations = $pdo->query(
                     </section>
                 </div>
             </div>
-            <div class="admin-topbar-user">
-                <span class="admin-user-avatar"><?php echo htmlspecialchars(strtoupper(substr((string)($_SESSION['username'] ?? 'A'), 0, 1)), ENT_QUOTES, 'UTF-8'); ?></span>
-                <span><strong><?php echo htmlspecialchars($_SESSION['username'] ?? 'Admin', ENT_QUOTES, 'UTF-8'); ?></strong><small>Administrator</small></span>
-            </div>
         </header>
 
 <main class="admin-dashboard-main">
