@@ -3350,6 +3350,14 @@ body:not(.calendar-page) footer .container {
     font-size: 1.2rem;
 }
 
+/* Consistent spacing from fixed-top navbar on admin pages */
+.admin-forecast-page main > .container > .admin-page-heading:first-child,
+.admin-reservations-page main > .container-fluid > .admin-page-heading:first-child,
+.admin-form-page main > .container > .admin-page-heading:first-child,
+.admin-schedules-page main > .container-fluid > .admin-page-heading:first-child {
+    margin-top: 1rem;
+}
+
 .admin-dashboard-actions {
     display: flex;
     flex-wrap: wrap;
