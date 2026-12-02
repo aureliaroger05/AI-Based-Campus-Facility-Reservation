@@ -34,10 +34,19 @@ $pdo = getDB();
 
 <?php
 // Handle confirm/cancel actions
+$manilaTimezone = new DateTimeZone('Asia/Manila');
+$now = new DateTimeImmutable('now', $manilaTimezone);
+$currentHour = (int)$now->format('H');
+$isWorkingHours = $currentHour >= 8 && $currentHour < 17;
+
 if (isset($_POST['confirm'])) {
-    $stmt = $pdo->prepare("UPDATE reservations SET status = 'confirmed' WHERE id = ? AND status = 'pending'");
-    $stmt->execute([$_POST['res_id']]);
-    echo '<div class="alert alert-success">Reservation confirmed.</div>';
+    if (!$isWorkingHours) {
+        echo '<div class="alert alert-warning">Reservation approval is only available during working hours (8:00 AM - 5:00 PM, Manila time).</div>';
+    } else {
+        $stmt = $pdo->prepare("UPDATE reservations SET status = 'confirmed' WHERE id = ? AND status = 'pending'");
+        $stmt->execute([$_POST['res_id']]);
+        echo '<div class="alert alert-success">Reservation confirmed.</div>';
+    }
 }
 
 if (isset($_POST['cancel'])) {
@@ -47,6 +56,7 @@ if (isset($_POST['cancel'])) {
         ? '<div class="alert alert-info">Reservation cancelled.</div>'
         : '<div class="alert alert-warning">Only pending or confirmed reservations can be cancelled.</div>';
 }
+?>
 
 $stmt = $pdo->query(
     "SELECT 
@@ -114,6 +124,13 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
             <span class="badge text-bg-primary"><?php echo count($reservations); ?> current</span>
             <span class="badge text-bg-secondary"><?php echo count($reservationHistory); ?> history</span>
         </div>
+    </div>
+
+    <div class="admin-working-hours-indicator mb-3">
+        <span class="badge text-bg-<?php echo $isWorkingHours ? 'success' : 'warning'; ?> fs-6 px-3 py-2">
+            <i class="bi bi-<?php echo $isWorkingHours ? 'check-circle' : 'clock'; ?> me-1"></i>
+            Reservation approval: <?php echo $isWorkingHours ? 'Available' : 'Closed (outside 8:00 AM - 5:00 PM Manila time)'; ?>
+        </span>
     </div>
 
     <?php if (!empty($_GET['reserved'])): ?>
@@ -210,9 +227,9 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
                             ?>
                                 <form method="POST" class="d-inline">
                                     <input type="hidden" name="res_id" value="<?php echo $r['id']; ?>">
-                                    <?php if ($r['status'] === 'pending'): ?>
-                                        <button type="submit" name="confirm" class="btn btn-success btn-sm">Confirm</button>
-                                    <?php endif; ?>
+                            <?php if ($r['status'] === 'pending'): ?>
+                                <button type="submit" name="confirm" class="btn btn-success btn-sm" <?php echo !$isWorkingHours ? 'disabled title="Only available 8:00 AM - 5:00 PM (Manila time)"' : ''; ?>>Confirm</button>
+                            <?php endif; ?>
                                     <button type="submit" name="cancel" class="btn btn-warning btn-sm" data-confirm="Cancel this reservation?">Cancel</button>
                                 </form>
                             <?php } ?>

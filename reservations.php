@@ -23,10 +23,6 @@ if (!function_exists('makeReservation')) {
             return false;
         }
 
-        if ($now->format('H:i') >= '17:00') {
-            return false;
-        }
-
         $start_time = (string)$start_time;
         $end_time = (string)$end_time;
         if (
