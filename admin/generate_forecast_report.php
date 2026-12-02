@@ -12,9 +12,10 @@ require_once '../facilities.php';
 require_once '../vendor/autoload.php';
 
 use PhpOffice\PhpWord\PhpWord;
-use PhpOffice\PhpWord\Style\Table;
+use PhpOffice\PhpWord\Style\Table as TableStyle;
 use PhpOffice\PhpWord\Style\Font;
 use PhpOffice\PhpWord\Style\Paragraph;
+use PhpOffice\PhpWord\SimpleType\TblWidth;
 
 $forecasts = getAllForecasts();
 $facilityNames = [];
@@ -149,7 +150,7 @@ $tableStyle = [
     'borderSize' => 6,
     'borderColor' => 'DCE6F2',
     'cellMargin' => 60,
-    'alignment' => Table::ALIGN_CENTER,
+    'alignment' => 'center',
     'width' => 100 * 50,
     'unit' => TblWidth::PERCENT,
 ];

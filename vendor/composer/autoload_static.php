@@ -7,6 +7,10 @@ namespace Composer\Autoload;
 class ComposerStaticInit92577ccee70552bb0b6667a9177698ec
 {
     public static $prefixLengthsPsr4 = array (
+        'P' =>
+        array (
+            'PhpOffice\\PhpWord\\' => 18,
+        ),
         'c' =>
         array (
             'chillerlan\\Settings\\' => 20,
@@ -15,6 +19,10 @@ class ComposerStaticInit92577ccee70552bb0b6667a9177698ec
     );
 
     public static $prefixDirsPsr4 = array (
+        'PhpOffice\\PhpWord\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/phpoffice/phpword/src/PhpWord',
+        ),
         'chillerlan\\Settings\\' =>
         array (
             0 => __DIR__ . '/..' . '/chillerlan/php-settings-container/src',
