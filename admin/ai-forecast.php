@@ -123,6 +123,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
 
 <main class="py-4 admin-forecast-main">
     <div class="container admin-forecast-content">
+
         <section class="forecast-hero">
             <div class="forecast-hero-copy">
                 <span class="forecast-eyebrow"><i class="bi bi-stars me-2"></i>Operations intelligence</span>
@@ -134,26 +135,60 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
             </div>
         </section>
 
+        <section class="forecast-explainer" aria-labelledby="forecast-explainer-title">
+            <h3 id="forecast-explainer-title" class="forecast-explainer-heading"><i class="bi bi-info-circle me-2"></i>How to read this forecast</h3>
+            <div class="forecast-explainer-grid">
+                <article class="forecast-explainer-card">
+                    <span class="forecast-explainer-icon"><i class="bi bi-bar-chart"></i></span>
+                    <div>
+                        <h4>Projected usage</h4>
+                        <p>The number shows expected daily reservations. Based on your last 30 days of booking patterns, adjusted for day-of-week trends.</p>
+                    </div>
+                </article>
+                <article class="forecast-explainer-card">
+                    <span class="forecast-explainer-icon"><i class="bi bi-calendar-week"></i></span>
+                    <div>
+                        <h4>Weekly patterns matter</h4>
+                        <p>Mondays may differ from Fridays. The model learns each facility's weekly rhythm and projects it forward.</p>
+                    </div>
+                </article>
+                <article class="forecast-explainer-card">
+                    <span class="forecast-explainer-icon"><i class="bi bi-graph-up"></i></span>
+                    <div>
+                        <h4>5% growth assumption</h4>
+                        <p>A modest upward trend is applied. Treat forecasts as planning guides, not guarantees.</p>
+                    </div>
+                </article>
+                <article class="forecast-explainer-card">
+                    <span class="forecast-explainer-icon"><i class="bi bi-clock-history"></i></span>
+                    <div>
+                        <h4>Needs history to work</h4>
+                        <p>Facilities with no recent reservations won't appear. More data = better predictions.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
         <section class="forecast-summary" aria-label="Forecast summary">
             <article class="forecast-summary-card">
                 <span class="forecast-summary-icon forecast-summary-blue"><i class="bi bi-buildings"></i></span>
                 <div>
-                    <span class="forecast-summary-label">Facilities tracked</span>
+                    <span class="forecast-summary-label">Facilities with forecasts</span>
                     <strong><?php echo $forecastFacilityCount; ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
-                <span class="forecast-summary-icon forecast-summary-violet"><i class="bi bi-graph-up"></i></span>
+                <span class="forecast-summary-icon forecast-summary-violet"><i class="bi bi-calendar3"></i></span>
                 <div>
-                    <span class="forecast-summary-label">Forecast points</span>
-                    <strong><?php echo $forecastPointCount; ?></strong>
+                    <span class="forecast-summary-label">Forecast horizon</span>
+                    <strong><?php echo $forecastWindow > 0 ? $forecastWindow . ' days' : '&mdash;'; ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
-                <span class="forecast-summary-icon forecast-summary-green"><i class="bi bi-calendar3"></i></span>
+                <span class="forecast-summary-icon forecast-summary-green"><i class="bi bi-graph-up"></i></span>
                 <div>
-                    <span class="forecast-summary-label">Longest outlook</span>
-                    <strong><?php echo $forecastWindow > 0 ? $forecastWindow . ' days' : '—'; ?></strong>
+                    <span class="forecast-summary-label">Total projected bookings</span>
+                    <strong><?php echo array_sum(array_column($monthlyForecasts, 'total')); ?></strong>
                 </div>
             </article>
         </section>
@@ -163,8 +198,8 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                 <div class="forecast-monthly-heading">
                     <div>
                         <span class="forecast-section-kicker">Monthly outlook</span>
-                        <h2 id="forecast-monthly-title">Demand clustered by month</h2>
-                        <p>Monthly totals are broken down by facility and busiest forecast day.</p>
+                        <h2 id="forecast-monthly-title">Demand by month</h2>
+                        <p>See which months will be busiest and plan staffing or maintenance accordingly.</p>
                     </div>
                     <button
                         type="button"
@@ -183,20 +218,27 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                     <span class="forecast-card-kicker">Forecast month</span>
                                     <h3><?php echo htmlspecialchars($monthForecast['label'], ENT_QUOTES, 'UTF-8'); ?></h3>
                                 </div>
-                                <span class="forecast-month-total"><?php echo (int)$monthForecast['total']; ?><small> projected</small></span>
+                                <span class="forecast-month-total"><?php echo (int)$monthForecast['total']; ?><small> projected bookings</small></span>
                             </div>
-                            <p class="forecast-month-meta"><?php echo (int)$monthForecast['days']; ?> forecast days · <?php echo count($monthForecast['facilities']); ?> facilities</p>
+                            <p class="forecast-month-meta"><?php echo (int)$monthForecast['days']; ?> forecast days · <?php echo count($monthForecast['facilities']); ?> active facilities</p>
                             <ul class="forecast-month-facilities">
                                 <?php foreach ($monthForecast['facilities'] as $facilityForecast): ?>
                                     <li>
                                         <span>
                                             <strong><?php echo htmlspecialchars($facilityForecast['name'], ENT_QUOTES, 'UTF-8'); ?></strong>
-                                            <small>Peak <?php echo htmlspecialchars(date('M j', strtotime($facilityForecast['peak_date'])), ENT_QUOTES, 'UTF-8'); ?> · <?php echo (int)$facilityForecast['peak_usage']; ?> projected</small>
+                                            <small>Busiest: <?php echo htmlspecialchars(date('M j', strtotime($facilityForecast['peak_date'])), ENT_QUOTES, 'UTF-8'); ?> (<?php echo (int)$facilityForecast['peak_usage']; ?> projected)</small>
                                         </span>
                                         <b><?php echo (int)$facilityForecast['total']; ?></b>
                                     </li>
                                 <?php endforeach; ?>
                             </ul>
+                            <div class="forecast-month-insight">
+                                <i class="bi bi-lightbulb"></i>
+                                <span>Peak demand: <strong><?php echo (int)max(array_column($monthForecast['facilities'], 'peak_usage')); ?></strong> on <strong><?php 
+                                    $peakFac = array_reduce($monthForecast['facilities'], function($a, $b) { return $b['peak_usage'] > $a['peak_usage'] ? $b : $a; });
+                                    echo htmlspecialchars(date('M j', strtotime($peakFac['peak_date'])), ENT_QUOTES, 'UTF-8');
+                                ?></strong> (<?php echo htmlspecialchars($peakFac['name'], ENT_QUOTES, 'UTF-8'); ?>)</span>
+                            </div>
                         </article>
                     <?php endforeach; ?>
                 </div>
@@ -206,7 +248,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
         <div class="forecast-section-heading">
             <div>
                 <span class="forecast-section-kicker">Facility insights</span>
-                <h2>Upcoming demand</h2>
+                <h2>Upcoming demand per facility</h2>
             </div>
             <?php if ($forecastFacilityCount > 0): ?>
                 <span class="forecast-live-indicator"><span></span>Forecast ready</span>
@@ -229,6 +271,11 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                 $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
                 $forecastLabelsJson = json_encode($forecastLabels, $jsonFlags);
                 $forecastValuesJson = json_encode($forecastValues, $jsonFlags);
+                
+                $avgUsage = array_sum($forecastValues) / count($forecastValues);
+                $maxUsage = max($forecastValues);
+                $maxDate = $forecastLabels[array_search($maxUsage, $forecastValues)];
+                $totalProjected = array_sum($forecastValues);
                 ?>
                 <div class="col-12 col-lg-6">
                     <section class="card forecast-card">
@@ -240,15 +287,39 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                     <h3 class="mb-0"><?php echo htmlspecialchars($facilityNames[(int)$fid] ?? 'Facility #' . (int)$fid, ENT_QUOTES, 'UTF-8'); ?></h3>
                                 </div>
                             </div>
-                            <span class="forecast-range-badge"><i class="bi bi-calendar3 me-1"></i><?php echo count($fcast); ?> day<?php echo count($fcast) === 1 ? '' : 's'; ?></span>
+                            <span class="forecast-range-badge"><i class="bi bi-calendar3 me-1"></i><?php echo count($fcast); ?> days</span>
                         </div>
                         <div class="card-body">
+                            <div class="forecast-kpis">
+                                <div class="forecast-kpi">
+                                    <span class="forecast-kpi-value"><?php echo (int)$totalProjected; ?></span>
+                                    <span class="forecast-kpi-label">Total projected bookings</span>
+                                </div>
+                                <div class="forecast-kpi">
+                                    <span class="forecast-kpi-value"><?php echo number_format($avgUsage, 1); ?></span>
+                                    <span class="forecast-kpi-label">Daily average</span>
+                                </div>
+                                <div class="forecast-kpi">
+                                    <span class="forecast-kpi-value"><?php echo (int)$maxUsage; ?></span>
+                                    <span class="forecast-kpi-label">Peak day (<?php echo date('M j', strtotime($maxDate)); ?>)</span>
+                                </div>
+                            </div>
                             <div class="forecast-chart-label">
-                                <span>Projected usage</span>
-                                <span><i class="bi bi-arrow-up-right"></i> Daily trend</span>
+                                <span>Projected daily usage</span>
+                                <span><i class="bi bi-arrow-up-right"></i> Trend line</span>
                             </div>
                             <div class="forecast-chart-wrap">
                                 <canvas id="adminForecast<?php echo (int)$fid; ?>"></canvas>
+                            </div>
+                            <div class="forecast-insight">
+                                <i class="bi bi-lightbulb"></i>
+                                <span>
+                                    <?php if ($maxUsage > $avgUsage * 1.5): ?>
+                                        Expect a spike around <strong><?php echo date('M j', strtotime($maxDate)); ?></strong> (<?php echo (int)$maxUsage; ?> bookings vs <?php echo number_format($avgUsage, 1); ?> avg). Consider extra staffing.
+                                    <?php else: ?>
+                                        Demand is relatively steady. Average <strong><?php echo number_format($avgUsage, 1); ?></strong> bookings/day.
+                                    <?php endif; ?>
+                                </span>
                             </div>
                         </div>
                     </section>
@@ -292,7 +363,8 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                         beginAtZero: true,
                                         border: { display: false },
                                         grid: { color: chartGridColor },
-                                        ticks: { precision: 0, padding: 10, color: chartTickColor }
+                                        ticks: { precision: 0, padding: 10, color: chartTickColor },
+                                        title: { display: true, text: 'Projected bookings', color: chartTickColor, font: { size: 11, weight: '500' } }
                                     },
                                     x: {
                                         border: { display: false },
@@ -310,7 +382,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                         padding: 12,
                                         displayColors: false,
                                         callbacks: {
-                                            label: function(context) { return ' ' + context.parsed.y + ' projected usage'; }
+                                            label: function(context) { return ' ' + context.parsed.y + ' projected bookings'; }
                                         }
                                     }
                                 }
