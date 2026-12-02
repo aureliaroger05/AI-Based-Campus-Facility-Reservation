@@ -63,7 +63,7 @@ require '../header.php';
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
+<div class="collapse navbar-collapse" id="navbarNav">
             <div class="navbar-nav ms-auto">
                 <a class="nav-link" href="../index.php"><i class="bi bi-house"></i> Home</a>
                 <a class="nav-link" href="../profile.php"><i class="bi bi-person"></i> Profile</a>
@@ -71,6 +71,7 @@ require '../header.php';
                 <a class="nav-link" href="ai-forecast.php"><i class="bi bi-graph-up"></i> Forecast</a>
                 <a class="nav-link" href="reservations.php"><i class="bi bi-clipboard-check"></i> Reservations</a>
             </div>
+        </div>
         </div>
     </div>
 </nav>
