@@ -120,6 +120,52 @@ $endDate = $startDate->modify("+{$forecastWindow} days");
 $reportYear = $startDate->format('Y');
 $avgDailyUsage = $forecastPointCount > 0 ? round($annualTotal / $forecastPointCount) : 0;
 
+// Additional summary metrics
+$topFacility = $annualFacilityTotals ? array_values($annualFacilityTotals)[0] : null;
+$bottomFacility = $annualFacilityTotals ? array_values(array_reverse($annualFacilityTotals))[0] : null;
+$peakUsageOverall = 0;
+$peakDateOverall = '';
+$peakFacilityOverall = '';
+
+foreach ($annualFacilityTotals as $facility) {
+    if ($facility['peak_usage'] > $peakUsageOverall) {
+        $peakUsageOverall = $facility['peak_usage'];
+        $peakDateOverall = $facility['peak_date'];
+        $peakFacilityOverall = $facility['name'];
+    }
+}
+
+// Find busiest month
+$busiestMonth = null;
+$busiestMonthTotal = 0;
+foreach ($monthlyForecasts as $monthKey => $monthForecast) {
+    if ($monthForecast['total'] > $busiestMonthTotal) {
+        $busiestMonthTotal = $monthForecast['total'];
+        $busiestMonth = $monthForecast['label'];
+    }
+}
+
+// Weekday analysis
+$weekdayTotals = [0,0,0,0,0,0,0];
+$weekdayCounts = [0,0,0,0,0,0,0];
+foreach ($reportRows as $row) {
+    $weekday = (int)date('w', strtotime($row['date']));
+    $weekdayTotals[$weekday] += $row['predicted_usage'];
+    $weekdayCounts[$weekday]++;
+}
+$weekdayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+$busiestWeekday = 0;
+$busiestWeekdayAvg = 0;
+for ($i = 0; $i < 7; $i++) {
+    if ($weekdayCounts[$i] > 0) {
+        $avg = $weekdayTotals[$i] / $weekdayCounts[$i];
+        if ($avg > $busiestWeekdayAvg) {
+            $busiestWeekdayAvg = $avg;
+            $busiestWeekday = $i;
+        }
+    }
+}
+
 function rtfEscape($text) {
     $text = str_replace('\\', '\\\\', $text);
     $text = str_replace('{', '\\{', $text);
@@ -163,6 +209,11 @@ $kpiRows = [
     ['Total Forecast Points', (string)$forecastPointCount, 'Daily projections across all facilities'],
     ['Annual Projected Usage', number_format((int)$annualTotal), 'Sum of all daily projections'],
     ['Average Daily Usage', number_format($avgDailyUsage), 'Mean projected usage per day'],
+    ['Most Used Facility', $topFacility ? $topFacility['name'] . ' (' . number_format((int)$topFacility['total']) . ')' : 'N/A', 'Highest projected usage across 90 days'],
+    ['Least Used Facility', $bottomFacility ? $bottomFacility['name'] . ' (' . number_format((int)$bottomFacility['total']) . ')' : 'N/A', 'Lowest projected usage across 90 days'],
+    ['Overall Peak Demand', $peakFacilityOverall . ' on ' . ($peakDateOverall ? date('D, M j, Y', strtotime($peakDateOverall)) : 'N/A') . ' (' . (int)$peakUsageOverall . ')', 'Highest single-day projection'],
+    ['Busiest Month', $busiestMonth ? $busiestMonth . ' (' . number_format((int)$busiestMonthTotal) . ')' : 'N/A', 'Month with highest total projected usage'],
+    ['Peak Weekday', $weekdayNames[$busiestWeekday] . ' (avg ' . round($busiestWeekdayAvg) . '/day)', 'Day of week with highest average demand'],
     ['Report Period', $reportYear . ' (90-day outlook from ' . $startDate->format('M j, Y') . ')', 'Forecast generated from current date'],
     ['Methodology', 'Weekday averages + 5% growth', 'Based on last 30 usage-log dates per facility'],
 ];
