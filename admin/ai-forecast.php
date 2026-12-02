@@ -238,8 +238,15 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                     $peakUsage = 0;
                                     $peakFac = null;
                                     if (!empty($monthForecast['facilities'])) {
-                                        $peakUsage = (int)max(array_column($monthForecast['facilities'], 'peak_usage'));
-                                        $peakFac = array_reduce($monthForecast['facilities'], function($a, $b) { return $b['peak_usage'] > $a['peak_usage'] ? $b : $a; });
+                                        $peakUsages = array_column($monthForecast['facilities'], 'peak_usage');
+                                        if (!empty($peakUsages)) {
+                                            $peakUsage = (int)max($peakUsages);
+                                        }
+                                        $peakFac = array_reduce($monthForecast['facilities'], function($a, $b) {
+                                            $aUsage = $a['peak_usage'] ?? 0;
+                                            $bUsage = $b['peak_usage'] ?? 0;
+                                            return $bUsage > $aUsage ? $b : $a;
+                                        });
                                     }
                                     echo $peakUsage;
                                 ?></strong> on <strong><?php 
