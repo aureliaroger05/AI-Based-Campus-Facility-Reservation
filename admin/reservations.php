@@ -56,7 +56,7 @@ if (isset($_POST['cancel'])) {
         ? '<div class="alert alert-info">Reservation cancelled.</div>'
         : '<div class="alert alert-warning">Only pending or confirmed reservations can be cancelled.</div>';
 }
-?>
+}
 
 $stmt = $pdo->query(
     "SELECT 
