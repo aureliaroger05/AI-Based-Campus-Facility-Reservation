@@ -6452,9 +6452,9 @@ html[data-admin-theme="dark"] .profile-reservations-table tbody tr:hover {
 /* Uniform gap between the top bar / navbar and the first heading on every
    admin page. Fixed-navbar pages clear the navbar at 5rem; the dashboard pairs
    its sticky topbar (4.25rem) with a smaller padding so the heading lands at
-   the same spot. */
+   the same spot (≈1rem gap below the bar on every page). */
 body.admin-dashboard-page .admin-dashboard-main {
-    padding-top: 0.75rem !important;
+    padding-top: 1rem !important;
 }
 .admin-forecast-page main,
 .admin-reservations-page main,
