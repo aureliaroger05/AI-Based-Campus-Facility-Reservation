@@ -169,7 +169,7 @@ $recentReservations = $pdo->query(
 
 <main class="admin-dashboard-main">
     <div class="container-fluid admin-dashboard-content">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div class="admin-dashboard-heading admin-shell-view-heading">
                 <span class="admin-heading-icon"><i class="bi bi-speedometer2"></i></span>
                 <div>
