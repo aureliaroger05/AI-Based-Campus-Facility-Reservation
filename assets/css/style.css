@@ -6444,3 +6444,35 @@ html[data-admin-theme="dark"] .profile-reservations-table tbody td {
 html[data-admin-theme="dark"] .profile-reservations-table tbody tr:hover {
     background: rgba(255, 255, 255, 0.04) !important;
 }
+
+/* --------------------------------------------------------------------------
+   Admin spacing consistency: uniform top-bar gap and heading rhythm
+   -------------------------------------------------------------------------- */
+
+/* Uniform gap between the top bar / navbar and the first heading on every
+   admin page. Fixed-navbar pages clear the navbar at 5rem; the dashboard pairs
+   its sticky topbar (4.25rem) with a smaller padding so the heading lands at
+   the same spot. */
+body.admin-dashboard-page .admin-dashboard-main {
+    padding-top: 0.75rem !important;
+}
+.admin-forecast-page main,
+.admin-reservations-page main,
+.admin-form-page main,
+.admin-schedules-page main {
+    padding-top: 5rem !important;
+}
+
+/* Uniform vertical padding and gap below every admin page heading */
+.admin-page-heading,
+.admin-dashboard-heading {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+    margin-bottom: 1.75rem !important;
+}
+
+/* Uniform padding on every admin section heading */
+.admin-section-heading,
+.admin-insights-heading {
+    padding: 1rem 1.25rem !important;
+}
