@@ -4542,7 +4542,7 @@ body.admin-dashboard-page:not(.calendar-page) .admin-dashboard-main {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.45rem;
+    gap: 1rem;
 }
 
 .admin-topbar-icon-button {
