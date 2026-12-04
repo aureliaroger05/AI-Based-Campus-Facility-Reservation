@@ -21,7 +21,7 @@
     function createNotificationItem(item) {
         var link = document.createElement('a');
         link.className = 'navbar-notification-item is-' + (item.status || 'pending');
-        link.href = item.href || 'profile.php';
+        link.href = 'profile.php';
 
         var iconWrap = document.createElement('span');
         iconWrap.className = 'navbar-notification-item-icon';

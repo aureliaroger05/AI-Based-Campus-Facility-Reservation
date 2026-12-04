@@ -38,7 +38,7 @@ $notificationSummary = $notificationCount === 0
 
             <div class="navbar-notification-list" data-user-notification-list>
                 <?php foreach ($notificationItems as $notification): ?>
-                    <a class="navbar-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="<?php echo htmlspecialchars($notification['href'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <a class="navbar-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="<?php echo htmlspecialchars('profile.php', ENT_QUOTES, 'UTF-8'); ?>">
                         <span class="navbar-notification-item-icon" aria-hidden="true">
                             <i class="bi <?php echo htmlspecialchars($notificationIcons[$notification['status']] ?? 'bi-info-circle', ENT_QUOTES, 'UTF-8'); ?>"></i>
                         </span>
