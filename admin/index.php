@@ -121,7 +121,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
             <span class="admin-nav-caption">Workspace</span>
             <a class="admin-sidebar-link is-active" href="index.php" data-spa-view="dashboard" aria-current="page"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
             <a class="admin-sidebar-link" href="reservations.php" data-spa-view="reservations"><i class="bi bi-calendar2-check"></i><span>Reservations</span></a>
-            <a class="admin-sidebar-link" href="ai-forecast.php"><i class="bi bi-graph-up-arrow"></i><span>Usage forecast</span></a>
+            <a class="admin-sidebar-link" href="ai-forecast.php" data-spa-view="forecast"><i class="bi bi-graph-up-arrow"></i><span>Usage forecast</span></a>
 
             <span class="admin-nav-caption">Management</span>
             <a class="admin-sidebar-link" href="#users" data-spa-view="dashboard" data-spa-section="users"><i class="bi bi-people"></i><span>Users</span></a>
