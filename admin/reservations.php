@@ -69,17 +69,7 @@ $stmt = $pdo->query(
      ORDER BY r.created_at DESC"
 );
 $reservations = $stmt->fetchAll();
-$reservationHistory = [];
-$currentReservations = [];
-$today = date('Y-m-d');
-foreach ($reservations as $reservation) {
-    if (($reservation['reserve_date'] ?? '') < $today) {
-        $reservationHistory[] = $reservation;
-    } else {
-        $currentReservations[] = $reservation;
-    }
-}
-$reservations = $currentReservations;
+$allReservations = $reservations;
 $groupReservationsByMonth = function (array $items, $newestFirst = false) {
     $groups = [];
     foreach ($items as $item) {
@@ -108,8 +98,8 @@ $groupReservationsByMonth = function (array $items, $newestFirst = false) {
     }
     return $groups;
 };
-$reservationsByMonth = $groupReservationsByMonth($reservations);
-$reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
+$reservationsByMonth = $groupReservationsByMonth($allReservations);
+$reservationHistoryByMonth = [];
 
 // Month filter: default to current month (or first available month)
 $availableMonths = array_keys($reservationsByMonth);
@@ -137,8 +127,7 @@ $selectedMonthLabel = $selectedMonth === 'unknown'
             <p class="mb-0">Review requests, check booking details, and manage reservation status.</p>
         </div>
         <div class="ms-auto d-flex gap-2">
-            <span class="badge text-bg-primary"><?php echo count($reservations); ?> current</span>
-            <span class="badge text-bg-secondary"><?php echo count($reservationHistory); ?> history</span>
+            <span class="badge text-bg-primary"><?php echo count($reservations); ?> total</span>
         </div>
     </div>
 
@@ -269,85 +258,9 @@ $selectedMonthLabel = $selectedMonth === 'unknown'
     </div>
     </section>
 
-    <section class="card reservations-table-card mt-4">
-    <div class="card-header admin-section-heading">
-        <span><i class="bi bi-clock-history me-2"></i>Reservation history (past days)</span>
+    <div class="container-fluid admin-reservations-content mb-3 mt-3">
+        <a href="index.php" class="btn btn-secondary">← Back to Dashboard</a>
     </div>
-    <div class="card-body">
-    <?php if (empty($reservationHistory)): ?>
-        <p class="text-muted mb-0">There are no reservations from past days.</p>
-    <?php else: ?>
-            <?php foreach ($reservationHistoryByMonth as $monthKey => $monthReservations): ?>
-                <?php $monthLabel = $monthKey === 'unknown' ? 'Date not set' : (new DateTimeImmutable($monthKey . '-01'))->format('F Y'); ?>
-                <section class="card reservation-month-group">
-                    <div class="card-header forecast-report-month-heading">
-                        <h4><?php echo htmlspecialchars($monthLabel, ENT_QUOTES, 'UTF-8'); ?></h4>
-                        <span><?php echo count($monthReservations); ?> reservation<?php echo count($monthReservations) === 1 ? '' : 's'; ?></span>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Reservation history for ' . $monthLabel, ENT_QUOTES, 'UTF-8'); ?>">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>User</th>
-                                    <th>Facility</th>
-                                    <th>Day</th>
-                                    <th>Start Time</th>
-                                    <th>End Time</th>
-                                    <th>Purpose</th>
-                                    <th>Status</th>
-                                    <th>QR</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                <?php foreach ($monthReservations as $r): ?>
-                <?php
-                $reservationStart = $r['start_time'] ?? '';
-                if ($reservationStart === '' || $reservationStart === '00:00:00') {
-                    $reservationStart = $r['reserve_time'] ?? '';
-                }
-                $reservationEnd = $r['end_time'] ?? '';
-                if ($reservationEnd === '00:00:00') {
-                    $reservationEnd = '—';
-                }
-                ?>
-                <tr>
-                    <td><?php echo (int)$r['id']; ?></td>
-                    <td><?php echo htmlspecialchars($r['username']); ?></td>
-                    <td><?php echo htmlspecialchars($r['facility']); ?></td>
-                    <td><?php echo htmlspecialchars($r['reserve_date'] ?? ''); ?></td>
-                    <td><?php echo htmlspecialchars($reservationStart); ?></td>
-                    <td><?php echo htmlspecialchars($reservationEnd); ?></td>
-                    <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
-                    <td>
-                        <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
-                            <?php echo htmlspecialchars(ucfirst($r['status'])); ?>
-                        </span>
-                    </td>
-                    <td>
-                        <?php if (!empty($r['qr_code_path'])): ?>
-                            <a href="../view_res.php?id=<?php echo (int)$r['id']; ?>" target="_blank" rel="noopener">View QR</a>
-                        <?php else: ?>
-                            N/A
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-                            </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-            <?php endforeach; ?>
-    <?php endif; ?>
-    </div>
-    </section>
-</div>
-
-<div class="container-fluid admin-reservations-content mb-3 mt-3">
-    <a href="index.php" class="btn btn-secondary">← Back to Dashboard</a>
-</div>
 </main>
 
 <div style="height: 1px;"></div>
