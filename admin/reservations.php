@@ -111,17 +111,28 @@ $groupReservationsByMonth = function (array $items, $newestFirst = false) {
 $reservationsByMonth = $groupReservationsByMonth($reservations);
 $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
 
+// Merge history months into the same month map so they appear in the dropdown
+foreach ($reservationHistoryByMonth as $mKey => $mItems) {
+    if (!isset($reservationsByMonth[$mKey])) {
+        $reservationsByMonth[$mKey] = $mItems;
+    } else {
+        $reservationsByMonth[$mKey] = array_merge($reservationsByMonth[$mKey], $mItems);
+    }
+}
+ksort($reservationsByMonth);
+
 // Month filter: default to current month
 $availableMonths = array_keys($reservationsByMonth);
 $currentMonthKey = date('Y-m');
 if (!in_array($currentMonthKey, $availableMonths, true) && !empty($availableMonths)) {
-    $currentMonthKey = $availableMonths[0];
+    $currentMonthKey = $availableMonths[count($availableMonths) - 1];
 }
 $selectedMonth = isset($_GET['month']) ? (string)$_GET['month'] : $currentMonthKey;
 if (!isset($reservationsByMonth[$selectedMonth])) {
-    $selectedMonth = !empty($availableMonths) ? $availableMonths[0] : $currentMonthKey;
+    $selectedMonth = !empty($availableMonths) ? $availableMonths[count($availableMonths) - 1] : $currentMonthKey;
 }
 $selectedMonthLabel = $selectedMonth === 'unknown' ? 'Date not set' : (new DateTimeImmutable($selectedMonth . '-01'))->format('F Y');
+$selectedMonthReservations = $reservationsByMonth[$selectedMonth] ?? [];
 ?>
 
 <main class="admin-reservations-main">
