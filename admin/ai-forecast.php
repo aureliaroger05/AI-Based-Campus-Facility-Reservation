@@ -1,4 +1,3 @@
-
 <?php
 $page_title = 'AI Usage Forecast - Admin';
 $body_class = 'admin-forecast-page';
