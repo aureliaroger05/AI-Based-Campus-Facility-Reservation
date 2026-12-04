@@ -319,35 +319,50 @@ $statusClass = [
             </div>
             <a class="admin-insights-link" href="ai-forecast.php">View full forecast <i class="bi bi-arrow-up-right"></i></a>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <?php if (empty($dashboardForecastRows)): ?>
                 <p class="text-muted text-center py-3 mb-0">No forecasts available yet.</p>
             <?php else: ?>
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle mb-0 admin-data-table" data-admin-search-table data-pagination-page-size="10" data-pagination-label="Forecast">
-                        <thead>
-                            <tr>
-                                <th>Facility</th>
-                                <th>Forecast days</th>
-                                <th>Total projected</th>
-                                <th>Peak day</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($dashboardForecastRows as $row): ?>
-                                <tr>
-                                    <td><?php echo htmlspecialchars($row['facility'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                    <td><?php echo (int)$row['days']; ?></td>
-                                    <td><?php echo (int)$row['total']; ?></td>
-                                    <td><?php echo (int)$row['peak']; ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="admin-reservation-chart-wrap">
+                <canvas id="adminForecastChart" aria-label="Forecast by facility" role="img"></canvas>
+            </div>
             <?php endif; ?>
         </div>
     </section>
+    <script>
+    (function () {
+        const el = document.getElementById('adminForecastChart');
+        if (!el) return;
+        const labels = <?php echo json_encode(array_column($dashboardForecastRows, 'facility'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        const values = <?php echo json_encode(array_map('intval', array_column($dashboardForecastRows, 'total')), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        const isDark = document.documentElement.dataset.adminTheme === 'dark';
+        const ticks = isDark ? '#c1ccda' : '#687b90';
+        const grid = isDark ? 'rgba(170,184,204,0.2)' : 'rgba(100,116,139,0.1)';
+        new Chart(el, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Projected bookings',
+                    data: values,
+                    backgroundColor: 'rgba(23,105,170,0.7)',
+                    borderColor: '#1769aa',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: grid }, ticks: { color: ticks, precision: 0 } },
+                    x: { grid: { display: false }, ticks: { color: ticks } }
+                }
+            }
+        });
+    })();
+    </script>
 
     <div class="row g-4 mt-1 admin-management-row">
         <div class="col-xl-6">
