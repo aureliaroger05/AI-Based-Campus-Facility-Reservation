@@ -202,8 +202,27 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
 
         <section class="forecast-chart-section" aria-labelledby="forecast-chart-title">
             <h3 id="forecast-chart-title" class="forecast-section-kicker">Projected bookings by room</h3>
-            <div class="forecast-chart-wrap" style="height: 320px;">
-                <canvas id="forecastBarChart"></canvas>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Facility</th>
+                            <th>Forecast days</th>
+                            <th>Total projected</th>
+                            <th>Peak day</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($dashboardForecastRows ?? [] as $row): ?>
+                            <tr>
+                                <td><?php echo htmlspecialchars($row['facility'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td><?php echo (int)$row['days']; ?></td>
+                                <td><?php echo (int)$row['total']; ?></td>
+                                <td><?php echo (int)$row['peak']; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
         </section>
 
@@ -425,41 +444,6 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
             <?php endif; endforeach; ?>
         </div>
         <?php endif; ?>
-
-        <script>
-            (function () {
-                const el = document.getElementById('forecastBarChart');
-                if (!el) return;
-                const labels = <?php echo json_encode($forecastChartLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-                const values = <?php echo json_encode($forecastChartValues, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-                const isDark = document.documentElement.dataset.adminTheme === 'dark';
-                const ticks = isDark ? '#c1ccda' : '#687b90';
-                const grid = isDark ? 'rgba(170,184,204,0.2)' : 'rgba(100,116,139,0.1)';
-                new Chart(el, {
-                    type: 'bar',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: 'Projected bookings',
-                            data: values,
-                            backgroundColor: 'rgba(23,105,170,0.7)',
-                            borderColor: '#1769aa',
-                            borderWidth: 1,
-                            borderRadius: 6
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            y: { beginAtZero: true, grid: { color: grid }, ticks: { color: ticks, precision: 0 } },
-                            x: { grid: { display: false }, ticks: { color: ticks } }
-                        }
-                    }
-                });
-            })();
-        </script>
 
         <script>
             (function () {
