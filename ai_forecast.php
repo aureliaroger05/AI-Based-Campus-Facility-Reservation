@@ -47,11 +47,11 @@ function getForecast($facility_id, $days_ahead = 90) {
     }
 
     $trend_factor = 1.0;
-    // Predict only the next month (skip current month)
+    // Predict the next 3 months (skip current month)
     $startDate = new DateTimeImmutable('first day of next month');
-    $daysInMonth = (int)$startDate->format('t');
+    $daysAhead = 90;
     $forecast = [];
-    for ($i = 0; $i < $daysInMonth; $i++) {
+    for ($i = 0; $i < $daysAhead; $i++) {
         $date = $startDate->modify("+$i days")->format('Y-m-d');
         $weekday = (int)date('w', strtotime($date));
         $baseline = $weekdayAverages[$weekday] ?? $avg_usage;
