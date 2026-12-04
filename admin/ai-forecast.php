@@ -90,7 +90,7 @@ foreach ($forecasts as $facilityId => $facilityForecast) {
 }
 
 ksort($monthlyForecasts);
-foreach (($monthlyForecasts ?? []) as &$monthForecast) {
+foreach ($monthlyForecasts as &$monthForecast) {
     $monthForecast['days'] = count($monthForecast['days']);
     uasort($monthForecast['facilities'], function ($left, $right) {
         return strcasecmp($left['name'], $right['name']);
@@ -103,10 +103,6 @@ foreach (($monthlyForecasts ?? []) as &$monthForecast) {
 unset($monthForecast);
 
 $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
-$forecastFacilityCount = $forecastFacilityCount ?? 0;
-$forecastPointCount = $forecastPointCount ?? 0;
-$forecastWindow = $forecastWindow ?? 0;
-$monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $monthlyForecasts : [];
 ?>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
@@ -181,21 +177,21 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
                 <span class="forecast-summary-icon forecast-summary-blue"><i class="bi bi-buildings"></i></span>
                 <div>
                     <span class="forecast-summary-label">Facilities with forecasts</span>
-                    <strong><?php echo ($forecastFacilityCount ?? 0); ?></strong>
+                    <strong><?php echo $forecastFacilityCount; ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
                 <span class="forecast-summary-icon forecast-summary-violet"><i class="bi bi-calendar3"></i></span>
                 <div>
                     <span class="forecast-summary-label">Forecast horizon</span>
-                    <strong><?php echo ($forecastWindow ?? 0) > 0 ? ($forecastWindow ?? 0) . ' days' : '&mdash;'; ?></strong>
+                    <strong><?php echo $forecastWindow > 0 ? $forecastWindow . ' days' : '&mdash;'; ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
                 <span class="forecast-summary-icon forecast-summary-green"><i class="bi bi-graph-up"></i></span>
                 <div>
                     <span class="forecast-summary-label">Total projected bookings</span>
-                    <strong><?php echo array_sum(array_column($monthlyForecasts ?? [], 'total')); ?></strong>
+                    <strong><?php echo array_sum(array_column($monthlyForecasts, 'total')); ?></strong>
                 </div>
             </article>
         </section>
@@ -225,7 +221,7 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
                 </div>
 
                 <div class="forecast-month-grid">
-                    <?php foreach (($monthlyForecasts ?? []) as $monthForecast): ?>
+                    <?php foreach ($monthlyForecasts as $monthForecast): ?>
                         <article class="forecast-month-card">
                             <div class="forecast-month-card-heading">
                                 <div>
@@ -282,7 +278,7 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
                 <span class="forecast-section-kicker">Facility insights</span>
                 <h2>Upcoming demand per facility</h2>
             </div>
-            <?php if (($forecastFacilityCount ?? 0) > 0): ?>
+            <?php if ($forecastFacilityCount > 0): ?>
                 <span class="forecast-live-indicator"><span></span>Forecast ready</span>
             <?php endif; ?>
         </div>
