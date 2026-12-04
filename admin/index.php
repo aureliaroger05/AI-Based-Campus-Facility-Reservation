@@ -126,7 +126,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
             <span class="admin-nav-caption">Management</span>
             <a class="admin-sidebar-link" href="#users" data-spa-view="dashboard" data-spa-section="users"><i class="bi bi-people"></i><span>Users</span></a>
             <a class="admin-sidebar-link" href="#facilities" data-spa-view="dashboard" data-spa-section="facilities"><i class="bi bi-buildings"></i><span>Facilities</span></a>
-            <a class="admin-sidebar-link" href="class_schedules.php" data-spa-view="schedules"><i class="bi bi-calendar3"></i><span>Class schedules</span></a>
+            <a class="admin-sidebar-link" href="class_schedules.php" data-spa-view="schedules"><i class="bi bi-calendar3"></i><span>Room schedules</span></a>
 
             <span class="admin-nav-caption">Account</span>
             <a class="admin-sidebar-link" href="../index.php" data-spa-view="calendar"><i class="bi bi-house-door"></i><span>Reservation calendar</span></a>
@@ -428,7 +428,7 @@ $statusClass = [
             </table>
             </div>
             <a href="add_facility.php" class="btn btn-success mt-2">Add Facility</a>
-            <a href="class_schedules.php" class="btn btn-outline-primary mt-2 ms-1">Import Class Schedule</a>
+            <a href="class_schedules.php" class="btn btn-outline-primary mt-2 ms-1">Import Room Schedule</a>
             </div>
             </section>
         </div>

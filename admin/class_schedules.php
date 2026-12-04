@@ -1,5 +1,5 @@
 <?php
-$page_title = 'Import Class Schedule';
+$page_title = 'Import Room Schedule';
 $body_class = 'admin-form-page';
 require '../auth.php';
 
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (isset($_POST['delete_schedule'])) {
         $scheduleId = filter_var($_POST['schedule_id'] ?? null, FILTER_VALIDATE_INT);
         if ($scheduleId === false || $scheduleId < 1) {
-            $formErrors[] = 'Select a valid class schedule to delete.';
+            $formErrors[] = 'Select a valid room schedule to delete.';
         } else {
             try {
                 $delete = getDB()->prepare('DELETE FROM class_schedules WHERE id = ?');
@@ -33,14 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['class_schedule_notification'] = [
                     'type' => $deleted ? 'success' : 'danger',
                     'message' => $deleted
-                        ? 'Class schedule deleted successfully.'
-                        : 'The class schedule could not be found.',
+                        ? 'Room schedule deleted successfully.'
+                        : 'The room schedule could not be found.',
                 ];
                 header('Location: class_schedules.php');
                 exit;
             } catch (PDOException $exception) {
-                error_log('Failed to delete class schedule: ' . $exception->getMessage());
-                $formErrors[] = 'The class schedule could not be deleted. Please try again.';
+                error_log('Failed to delete room schedule: ' . $exception->getMessage());
+                $formErrors[] = 'The room schedule could not be deleted. Please try again.';
             }
         }
     } elseif (isset($_POST['clear_all_schedules'])) {
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             getDB()->exec('DELETE FROM class_schedules');
             $_SESSION['class_schedule_notification'] = [
                 'type' => 'success',
-                'message' => 'All class schedules have been cleared successfully.',
+                'message' => 'All room schedules have been cleared successfully.',
             ];
             header('Location: class_schedules.php');
             exit;
@@ -82,15 +82,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['class_schedule_notification'] = [
                         'type' => 'success',
                         'message' => $result['imported'] > 0
-                            ? $result['imported'] . ' class schedule row(s) imported successfully.'
+                            ? $result['imported'] . ' room schedule row(s) imported successfully.'
                             : 'No new rows were added; all schedule blocks were already imported.',
                     ];
                     header('Location: class_schedules.php');
                     exit;
                 }
             } catch (PDOException $exception) {
-                error_log('Failed to import class schedule: ' . $exception->getMessage());
-                $formErrors[] = 'The schedule could not be imported. Confirm the class schedule database migration has been applied, then try again.';
+                error_log('Failed to import room schedule: ' . $exception->getMessage());
+                $formErrors[] = 'The schedule could not be imported. Confirm the room schedule database migration has been applied, then try again.';
             } catch (RuntimeException $exception) {
                 $formErrors[] = $exception->getMessage();
             }
@@ -136,7 +136,7 @@ require '../header.php';
         <div class="admin-page-heading">
             <span class="admin-heading-icon"><i class="bi bi-calendar3"></i></span>
             <div>
-                <h2 class="mb-1">Class schedules</h2>
+                <h2 class="mb-1">Room schedules</h2>
                 <p class="mb-0">Import and review facility class times blocked from reservations.</p>
             </div>
         </div>
@@ -176,7 +176,7 @@ require '../header.php';
                         <i class="bi bi-download me-1"></i>Download CSV Template
                     </a>
                     <?php if (!empty($scheduleRows)): ?>
-                    <form method="POST" class="d-inline" data-confirm="Are you sure you want to delete ALL imported class schedules?">
+                    <form method="POST" class="d-inline" data-confirm="Are you sure you want to delete ALL imported room schedules?">
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['class_schedule_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
                         <button class="btn btn-outline-danger" type="submit" name="clear_all_schedules">
                             <i class="bi bi-trash3 me-1"></i>Clear All Schedules
@@ -194,7 +194,7 @@ require '../header.php';
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="replace_existing" id="replace-existing" value="1" checked>
                         <label class="form-check-label" for="replace-existing">
-                            <strong>Replace existing class schedules</strong> (clears older / outdated schedules before importing this file)
+                            <strong>Replace existing room schedules</strong> (clears older / outdated schedules before importing this file)
                         </label>
                     </div>
                     <button class="btn btn-primary" type="submit">
@@ -210,7 +210,7 @@ require '../header.php';
 
         <section class="card admin-view-card">
             <div class="card-header admin-section-heading d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-list-check me-2"></i>Imported class schedules</span>
+                <span><i class="bi bi-list-check me-2"></i>Imported room schedules</span>
                 <?php if ($scheduleRows): ?>
                     <span class="badge bg-primary rounded-pill"><?php echo count($scheduleRows); ?> block(s)</span>
                 <?php endif; ?>
@@ -220,7 +220,7 @@ require '../header.php';
                     <p class="text-muted mb-0">No upcoming classes have been imported.</p>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-striped align-middle mb-0" data-pagination-page-size="10" data-pagination-label="Upcoming class schedules">
+                        <table class="table table-striped align-middle mb-0" data-pagination-page-size="10" data-pagination-label="Upcoming room schedules">
                             <thead>
                                 <tr>
                                     <th>Day</th>
@@ -244,7 +244,7 @@ require '../header.php';
                                         <td><?php echo htmlspecialchars($row['facility_name'], ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars($row['subject'], ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td>
-                                            <form method="POST" data-confirm="Delete this class schedule block?">
+                                            <form method="POST" data-confirm="Delete this room schedule block?">
                                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['class_schedule_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
                                                 <input type="hidden" name="schedule_id" value="<?php echo (int)$row['id']; ?>">
                                                 <button class="btn btn-sm btn-outline-danger" type="submit" name="delete_schedule">
