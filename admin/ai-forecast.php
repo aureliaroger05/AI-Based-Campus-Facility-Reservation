@@ -89,7 +89,7 @@ foreach ($forecasts as $facilityId => $facilityForecast) {
         $monthlyForecasts[$monthKey]['facilities'][$facilityId]['total'] += $predictedUsage;
         $monthlyForecasts[$monthKey]['facilities'][$facilityId]['days']++;
 
-        if ($predictedUsage > $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_usage'] && $predictedUsage > 0) {
+        if ($predictedUsage >= $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_usage'] && $predictedUsage > 0) {
             $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_usage'] = $predictedUsage;
             $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_date'] = $dailyRow['date'];
         }
@@ -398,7 +398,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                                     $aUsage = $a['peak_usage'] ?? 0;
                                                     $bUsage = $b['peak_usage'] ?? 0;
 
-                                                    return $bUsage > $aUsage ? $b : $a;
+                                                    return $bUsage >= $aUsage ? $b : $a;
                                                 }
                                             );
                                         }
