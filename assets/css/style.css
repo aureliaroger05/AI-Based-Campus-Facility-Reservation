@@ -6467,8 +6467,7 @@ body.admin-dashboard-page .admin-dashboard-main {
 
 /* Uniform vertical padding and gap below every admin page heading */
 .admin-page-heading,
-.admin-dashboard-heading,
-.forecast-hero {
+.admin-dashboard-heading {
     padding-top: 1.25rem !important;
     padding-bottom: 1.25rem !important;
     margin-bottom: 1.75rem !important;
