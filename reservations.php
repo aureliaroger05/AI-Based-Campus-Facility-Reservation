@@ -13,7 +13,7 @@ if (!function_exists('makeReservation')) {
         $manilaTimezone = new DateTimeZone('Asia/Manila');
         $now = new DateTimeImmutable('now', $manilaTimezone);
         $bookingDate = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$date, $manilaTimezone);
-        $minimumBookingDate = $now->setTime(0, 0)->modify('+3 days');
+        $minimumBookingDate = $now->setTime(0, 0);
         if (
             !$bookingDate ||
             $bookingDate->format('Y-m-d') !== $date ||

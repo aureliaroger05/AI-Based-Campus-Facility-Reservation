@@ -171,7 +171,7 @@ $monthEnd = $monthStart->modify('last day of this month');
 $previousMonth = $monthStart->modify('-1 month')->format('Y-m');
 $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 $today = $manilaNow->format('Y-m-d');
-$minimumReservationDate = $manilaNow->setTime(0, 0)->modify('+3 days')->format('Y-m-d');
+$minimumReservationDate = $manilaNow->setTime(0, 0)->format('Y-m-d');
 
 // Compute the path for the calendar page (used for AJAX month navigation)
 $uri = $_SERVER['REQUEST_URI'] ?? '/index.php';
@@ -752,7 +752,7 @@ $calendarPagePath = ($qsPos !== false ? substr($uri, 0, $qsPos) : $uri) ?: '/ind
     <div class="container">
         <?php if (isset($_GET['reserved']) && $_GET['reserved'] === '0'): ?>
                 <div class="alert alert-danger" role="alert">
-                    The reservation could not be completed. Submit before 5:00 PM, book at least 3 days ahead, and choose an available time longer than 30 minutes.
+                    The reservation could not be completed. Submit before 5:00 PM and choose an available time longer than 30 minutes.
                 </div>
         <?php endif; ?>
         <?php if (isset($_GET['reserved']) && $_GET['reserved'] === '1'): ?>
@@ -873,7 +873,7 @@ $calendarPagePath = ($qsPos !== false ? substr($uri, 0, $qsPos) : $uri) ?: '/ind
                                 $dateLabel = $isPastDate
                                     ? 'Past date'
                                     : ($isTooSoon
-                                        ? 'Book at least 3 days ahead'
+                                        ? 'Past date'
                                         : ($isSunday ? 'School closed' : $status['label']));
                                 ?>
                                 <button
@@ -910,7 +910,7 @@ $calendarPagePath = ($qsPos !== false ? substr($uri, 0, $qsPos) : $uri) ?: '/ind
                         </div>
                         <div class="modal-body">
                             <div class="alert alert-info py-2" id="reservation-policy-note" role="note" aria-live="polite">
-                                Requests must be submitted before 5 PM and reservations must be booked at least 3 days ahead.
+                                 Requests must be submitted before 5 PM.
                             </div>
                             <div id="no-facilities-message" class="alert alert-warning" hidden>
                                 No facilities are available on this date.
@@ -1113,7 +1113,7 @@ function formatTimeRange(range) {
 
     function getMinimumBookingDate() {
         const parts = getManilaClock().date.split('-').map(Number);
-        const minimumDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 3));
+        const minimumDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
         return minimumDate.toISOString().slice(0, 10);
     }
 
@@ -1272,7 +1272,7 @@ function formatTimeRange(range) {
 
             if (form.elements.reserve_date.value < getMinimumBookingDate()) {
                 event.preventDefault();
-                alert('Reservations must be made at least 3 days before the reservation date.');
+                alert('The selected date is not available for booking.');
                 return;
             }
 
