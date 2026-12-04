@@ -89,7 +89,7 @@ foreach ($forecasts as $facilityId => $facilityForecast) {
         $monthlyForecasts[$monthKey]['facilities'][$facilityId]['total'] += $predictedUsage;
         $monthlyForecasts[$monthKey]['facilities'][$facilityId]['days']++;
 
-        if ($predictedUsage > $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_usage']) {
+        if ($predictedUsage > $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_usage'] && $predictedUsage > 0) {
             $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_usage'] = $predictedUsage;
             $monthlyForecasts[$monthKey]['facilities'][$facilityId]['peak_date'] = $dailyRow['date'];
         }
@@ -360,7 +360,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                             <small>
                                                 Busiest:
                                                 <?php echo htmlspecialchars(date('M j', strtotime($facilityForecast['peak_date'])), ENT_QUOTES, 'UTF-8'); ?>
-                                                (<?php echo (int)$facilityForecast['peak_usage']; ?> projected)
+                                                 (<?php echo max(0, (int)$facilityForecast['peak_usage']); ?> projected)
                                             </small>
                                         </span>
 
