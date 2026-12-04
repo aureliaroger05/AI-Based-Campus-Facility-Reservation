@@ -4290,15 +4290,6 @@ body.admin-dashboard-page:not(.calendar-page) .admin-dashboard-main {
         display: none;
     }
 
-.navbar-profile-photo {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid rgba(255,255,255,0.4);
-    vertical-align: middle;
-}
-
     .admin-dashboard-main {
         padding-top: 1.25rem !important;
     }
