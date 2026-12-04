@@ -55,8 +55,11 @@ function getForecast($facility_id, $days_ahead = 90) {
         // Blend weekday pattern with overall median to smooth noise (favor median)
         $blended = (0.3 * $baseline) + (0.7 * $median_usage);
         $pred = round($blended * $trend_factor);
-        // Cap projection at 1.5x the historical median to keep it realistic
-        $pred = min($pred, max(1, (int)round($median_usage * 1.5)));
+        // Cap projection at the historical median to keep it realistic
+        $pred = min($pred, max(1, (int)round($median_usage)));
+        if ($weekday === 0) {
+            $pred = 0; // School closed on Sundays
+        }
         $forecast[] = ['date' => $date, 'predicted_usage' => max(0, $pred)];
     }
     return $forecast;
