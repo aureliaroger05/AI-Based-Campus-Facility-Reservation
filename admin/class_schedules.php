@@ -235,7 +235,7 @@ require '../header.php';
                                 <?php foreach ($scheduleRows as $row): ?>
                                     <tr>
                                         <td><?php echo htmlspecialchars(date('l', strtotime($row['class_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
-
+                                        <td><?php echo htmlspecialchars(date('M j, Y', strtotime($row['class_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td>
                                             <?php echo htmlspecialchars(date('g:i A', strtotime($row['start_time'])), ENT_QUOTES, 'UTF-8'); ?>
                                             –
