@@ -5,8 +5,10 @@
     var NOTIFICATION_ICONS = {
         pending: 'bi-hourglass-split',
         confirmed: 'bi-check2-circle',
-        completed: 'bi-patch-check',
-        cancelled: 'bi-x-circle'
+        'on going': 'bi-play-circle',
+        used: 'bi-patch-check',
+        cancelled: 'bi-x-circle',
+        unused: 'bi-dash-circle'
     };
 
     var MARK_READ_ENDPOINT = 'mark-notifications-read.php';

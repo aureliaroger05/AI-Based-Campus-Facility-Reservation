@@ -4776,7 +4776,8 @@ body.admin-dashboard-page:not(.calendar-page) .admin-dashboard-main {
 
 .admin-notification-item.is-pending .admin-notification-item-icon { background: #fff4e6; color: #d97706; }
 .admin-notification-item.is-confirmed .admin-notification-item-icon { background: #e6f7ef; color: #059669; }
-.admin-notification-item.is-completed .admin-notification-item-icon { background: #eef2ff; color: #4f46e5; }
+.admin-notification-item.is-on-going .admin-notification-item-icon { background: #e0f2fe; color: #0369a1; }
+.admin-notification-item.is-used .admin-notification-item-icon { background: #e6f7ef; color: #059669; }
 .admin-notification-item.is-cancelled .admin-notification-item-icon { background: #fef2f2; color: #dc2626; }
 .admin-notification-item.is-unused .admin-notification-item-icon { background: #f3f4f6; color: #6b7280; }
 
@@ -4961,7 +4962,8 @@ html[data-admin-theme="dark"] .admin-notification-item-body small {
 
 html[data-admin-theme="dark"] .admin-notification-item.is-pending .admin-notification-item-icon { background: #3a2f0f; color: #fbbf24; }
 html[data-admin-theme="dark"] .admin-notification-item.is-confirmed .admin-notification-item-icon { background: #0f3a2a; color: #6ee7b7; }
-html[data-admin-theme="dark"] .admin-notification-item.is-completed .admin-notification-item-icon { background: #2a2a4b; color: #a5b4fc; }
+html[data-admin-theme="dark"] .admin-notification-item.is-on-going .admin-notification-item-icon { background: #1e3a5f; color: #7dd3fc; }
+html[data-admin-theme="dark"] .admin-notification-item.is-used .admin-notification-item-icon { background: #0f3a2a; color: #6ee7b7; }
 html[data-admin-theme="dark"] .admin-notification-item.is-cancelled .admin-notification-item-icon { background: #3a1f1f; color: #fca5a5; }
 html[data-admin-theme="dark"] .admin-notification-item.is-unused .admin-notification-item-icon { background: #2a2a2a; color: #9ca3af; }
 
@@ -5956,9 +5958,14 @@ body.reservation-view-page > .navbar .navbar-icon-button:focus-visible {
     color: #168344;
 }
 
-.navbar-notification-item.is-completed .navbar-notification-item-icon {
-    background: #eaf3fc;
-    color: #1769aa;
+.navbar-notification-item.is-on-going .navbar-notification-item-icon {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.navbar-notification-item.is-used .navbar-notification-item-icon {
+    background: #e8f7ee;
+    color: #168344;
 }
 
 .navbar-notification-item.is-cancelled .navbar-notification-item-icon {

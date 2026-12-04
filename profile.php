@@ -218,8 +218,8 @@
                 <div class="profile-stat-card">
                     <span class="profile-stat-icon text-primary"><i class="bi bi-patch-check"></i></span>
                     <div class="profile-stat-content">
-                        <span class="profile-stat-label">Completed</span>
-                        <span class="profile-stat-value"><?php echo count(array_filter($res ?? [], fn($r) => $r['status'] === 'completed')); ?></span>
+                        <span class="profile-stat-label">Used</span>
+                        <span class="profile-stat-value"><?php echo count(array_filter($res ?? [], fn($r) => $r['status'] === 'used')); ?></span>
                     </div>
                 </div>
             </div>

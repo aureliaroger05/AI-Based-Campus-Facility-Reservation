@@ -9,18 +9,17 @@ require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config.php';
 $pdo = getDB();
 $localNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
 
-// Reservations that were checked in (used) get 'completed'.
-$completedStatement = $pdo->prepare(
+// Reservations that were checked in (used) and end time passed -> 'used'
+$usedStatement = $pdo->prepare(
     "UPDATE reservations
-     SET status = 'completed'
-     WHERE status = 'confirmed'
-       AND usage_confirmed = 1
+     SET status = 'used'
+     WHERE status = 'on going'
        AND end_time > '00:00:00'
        AND TIMESTAMP(reserve_date, end_time) <= ?"
 );
-$completedStatement->execute([$localNow->format('Y-m-d H:i:s')]);
+$usedStatement->execute([$localNow->format('Y-m-d H:i:s')]);
 
-// Reservations that passed their date without being used get 'unused'.
+// Reservations that passed their date without being used -> 'unused'
 $unusedStatement = $pdo->prepare(
     "UPDATE reservations
      SET status = 'unused'
@@ -30,8 +29,8 @@ $unusedStatement = $pdo->prepare(
 );
 $unusedStatement->execute([$localNow->format('Y-m-d H:i:s')]);
 
-if ($completedStatement->rowCount() > 0) {
-    error_log('Reservation auto-completion updated ' . $completedStatement->rowCount() . " reservation(s) to 'completed'.");
+if ($usedStatement->rowCount() > 0) {
+    error_log('Reservation auto-completion updated ' . $usedStatement->rowCount() . " reservation(s) to 'used'.");
 }
 if ($unusedStatement->rowCount() > 0) {
     error_log('Reservation auto-completion updated ' . $unusedStatement->rowCount() . " reservation(s) to 'unused'.");

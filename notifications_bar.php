@@ -13,7 +13,8 @@ $notificationCount = (int)($notificationFeed['count'] ?? 0);
 $notificationIcons = [
     'pending' => 'bi-hourglass-split',
     'confirmed' => 'bi-check2-circle',
-    'completed' => 'bi-patch-check',
+    'on going' => 'bi-play-circle',
+    'used' => 'bi-patch-check',
     'cancelled' => 'bi-x-circle',
     'unused' => 'bi-dash-circle',
 ];
