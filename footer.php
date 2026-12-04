@@ -16,8 +16,8 @@ if (defined('HEADER_INCLUDED')):
                 </div>
                 <div class="modal-body text-center px-4" data-confirm-message>Are you sure you want to continue?</div>
                 <div class="modal-footer border-0 justify-content-center pt-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button>
                     <button type="button" class="btn btn-primary px-4" data-confirm-accept>Yes</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button>
                 </div>
             </div>
         </div>
