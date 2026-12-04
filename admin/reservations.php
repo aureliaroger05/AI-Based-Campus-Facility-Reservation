@@ -326,7 +326,7 @@ if (isset($_GET['partial'])) {
     if (!select || !container) return;
     select.addEventListener('change', function () {
         const month = select.value;
-        fetch('reservations.php?month=' + encodeURIComponent(month) + '&partial=1', { credentials: 'same-origin' })
+        fetch('reservations.php?month=' + encodeURIComponent(month) + '&partial=1', { credentials: 'same-origin', cache: 'no-store' })
             .then(function (r) { return r.text(); })
             .then(function (html) { container.innerHTML = html; })
             .catch(function () { window.location.href = 'reservations.php?month=' + encodeURIComponent(month); });
