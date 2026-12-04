@@ -90,7 +90,7 @@ foreach ($forecasts as $facilityId => $facilityForecast) {
 }
 
 ksort($monthlyForecasts);
-foreach (($monthlyForecasts ?? []) as &$monthForecast) {
+foreach ($monthlyForecasts as &$monthForecast) {
     $monthForecast['days'] = count($monthForecast['days']);
     uasort($monthForecast['facilities'], function ($left, $right) {
         return strcasecmp($left['name'], $right['name']);
@@ -103,10 +103,6 @@ foreach (($monthlyForecasts ?? []) as &$monthForecast) {
 unset($monthForecast);
 
 $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
-$forecastFacilityCount = $forecastFacilityCount ?? 0;
-$forecastPointCount = $forecastPointCount ?? 0;
-$forecastWindow = $forecastWindow ?? 0;
-$monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $monthlyForecasts : [];
 ?>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
@@ -181,48 +177,29 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
                 <span class="forecast-summary-icon forecast-summary-blue"><i class="bi bi-buildings"></i></span>
                 <div>
                     <span class="forecast-summary-label">Facilities with forecasts</span>
-                    <strong><?php echo ($forecastFacilityCount ?? 0); ?></strong>
+                    <strong><?php echo $forecastFacilityCount; ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
                 <span class="forecast-summary-icon forecast-summary-violet"><i class="bi bi-calendar3"></i></span>
                 <div>
                     <span class="forecast-summary-label">Forecast horizon</span>
-                    <strong><?php echo ($forecastWindow ?? 0) > 0 ? ($forecastWindow ?? 0) . ' days' : '&mdash;'; ?></strong>
+                    <strong><?php echo $forecastWindow > 0 ? $forecastWindow . ' days' : '&mdash;'; ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
                 <span class="forecast-summary-icon forecast-summary-green"><i class="bi bi-graph-up"></i></span>
                 <div>
                     <span class="forecast-summary-label">Total projected bookings</span>
-                    <strong><?php echo array_sum(array_column($monthlyForecasts ?? [], 'total')); ?></strong>
+                    <strong><?php echo array_sum(array_column($monthlyForecasts, 'total')); ?></strong>
                 </div>
             </article>
         </section>
 
         <section class="forecast-chart-section" aria-labelledby="forecast-chart-title">
             <h3 id="forecast-chart-title" class="forecast-section-kicker">Projected bookings by room</h3>
-            <div class="table-responsive">
-                <table class="table table-striped align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Facility</th>
-                            <th>Forecast days</th>
-                            <th>Total projected</th>
-                            <th>Peak day</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($dashboardForecastRows ?? [] as $row): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($row['facility'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td><?php echo (int)$row['days']; ?></td>
-                                <td><?php echo (int)$row['total']; ?></td>
-                                <td><?php echo (int)$row['peak']; ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+            <div class="forecast-chart-wrap" style="height: 320px;">
+                <canvas id="forecastBarChart"></canvas>
             </div>
         </section>
 
@@ -244,7 +221,7 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
                 </div>
 
                 <div class="forecast-month-grid">
-                    <?php foreach (($monthlyForecasts ?? []) as $monthForecast): ?>
+                    <?php foreach ($monthlyForecasts as $monthForecast): ?>
                         <article class="forecast-month-card">
                             <div class="forecast-month-card-heading">
                                 <div>
@@ -301,7 +278,7 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
                 <span class="forecast-section-kicker">Facility insights</span>
                 <h2>Upcoming demand per facility</h2>
             </div>
-            <?php if (($forecastFacilityCount ?? 0) > 0): ?>
+            <?php if ($forecastFacilityCount > 0): ?>
                 <span class="forecast-live-indicator"><span></span>Forecast ready</span>
             <?php endif; ?>
         </div>
@@ -444,6 +421,41 @@ $monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $m
             <?php endif; endforeach; ?>
         </div>
         <?php endif; ?>
+
+        <script>
+            (function () {
+                const el = document.getElementById('forecastBarChart');
+                if (!el) return;
+                const labels = <?php echo json_encode($forecastChartLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+                const values = <?php echo json_encode($forecastChartValues, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+                const isDark = document.documentElement.dataset.adminTheme === 'dark';
+                const ticks = isDark ? '#c1ccda' : '#687b90';
+                const grid = isDark ? 'rgba(170,184,204,0.2)' : 'rgba(100,116,139,0.1)';
+                new Chart(el, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Projected bookings',
+                            data: values,
+                            backgroundColor: 'rgba(23,105,170,0.7)',
+                            borderColor: '#1769aa',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: grid }, ticks: { color: ticks, precision: 0 } },
+                            x: { grid: { display: false }, ticks: { color: ticks } }
+                        }
+                    }
+                });
+            })();
+        </script>
 
         <script>
             (function () {
