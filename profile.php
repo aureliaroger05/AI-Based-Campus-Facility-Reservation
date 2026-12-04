@@ -378,7 +378,14 @@
 <td><?php echo htmlspecialchars($r['reserve_date'] ?? ''); ?></td>
                     <td><?php echo htmlspecialchars($reservationStart); ?></td>
                     <td><?php echo htmlspecialchars($reservationEnd); ?></td>
-                    <td><span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'pending' ? 'warning text-dark' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'secondary')))); ?>"><?php echo ucfirst($r['status']); ?></span></td>
+                    <td><span class="badge bg-<?php 
+                        $st = $r['status'];
+                        if (in_array($st, ['confirmed', 'on going', 'used'], true)) echo 'success';
+                        elseif ($st === 'cancelled') echo 'danger';
+                        elseif ($st === 'pending') echo 'warning text-dark';
+                        elseif ($st === 'unused') echo 'secondary';
+                        else echo 'secondary';
+                    ?>"><?php echo ucfirst($r['status']); ?></span></td>
 <td><?php if ($r['status'] === 'cancelled'): ?>Cancelled<?php elseif ($r['status'] === 'confirmed' && $r['qr_code_path']): ?><a href="view_res.php?id=<?php echo (int)$r['id']; ?>" target="_blank">View QR</a><?php elseif ($r['status'] === 'confirmed'): ?>QR unavailable<?php else: ?>QR on approval<?php endif; ?></td>
                     <td>
                         <?php if (in_array($r['status'], ['pending', 'confirmed'], true)): ?>

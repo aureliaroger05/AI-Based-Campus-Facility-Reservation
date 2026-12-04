@@ -99,10 +99,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_used'])) {
         $lockedReservation = $lock->fetch();
 
         if ($lockedReservation && $lockedReservation['status'] === 'confirmed') {
-            $markUsed = $pdo->prepare("UPDATE reservations SET status = 'completed', usage_confirmed = 1 WHERE id = ? AND status = 'confirmed'");
+            $markUsed = $pdo->prepare("UPDATE reservations SET status = 'on going', usage_confirmed = 1 WHERE id = ? AND status = 'confirmed'");
             $markUsed->execute([$id]);
-            $checkinResult = $markUsed->rowCount() === 1 ? 'used' : 'unavailable';
-        } elseif ($lockedReservation && $lockedReservation['status'] === 'completed') {
+            $checkinResult = $markUsed->rowCount() === 1 ? 'on going' : 'unavailable';
+        } elseif ($lockedReservation && $lockedReservation['status'] === 'on going') {
+            $checkinResult = 'already-on-going';
+        } elseif ($lockedReservation && $lockedReservation['status'] === 'used') {
             $checkinResult = 'already-used';
         } else {
             $checkinResult = 'unavailable';
@@ -115,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_used'])) {
         }
         error_log('Failed to record reservation check-in: ' . $exception->getMessage());
         http_response_code(500);
-        exit('The reservation could not be marked as used. Please try again.');
+        exit('The reservation could not be marked as on going. Please try again.');
     }
 
     $redirectUrl = 'view_res.php?id=' . $id . '&checkin=' . rawurlencode($checkinResult);
@@ -129,9 +131,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_used'])) {
 $checkinResult = $_GET['checkin'] ?? '';
 $isAdminViewer = isAdmin();
 if ($validQrScan) {
-    $checkinResult = $res['status'] === 'completed'
-        ? (($_GET['checkin'] ?? '') === 'already-used' ? 'already-used' : 'used')
-        : ($res['status'] === 'confirmed' ? '' : 'unavailable');
+    if ($res['status'] === 'used') {
+        $checkinResult = ($_GET['checkin'] ?? '') === 'already-used' ? 'already-used' : 'used';
+    } elseif ($res['status'] === 'on going') {
+        $checkinResult = ($res['status'] === 'on going' && !isset($_GET['checkin'])) ? 'on going' : (($_GET['checkin'] ?? '') === 'already-on-going' ? 'already-on-going' : 'on going');
+    } elseif ($res['status'] === 'confirmed') {
+        $checkinResult = '';
+    } else {
+        $checkinResult = 'unavailable';
+    }
 }
 if (
     !empty($res['checkin_token']) &&
@@ -176,10 +184,18 @@ $body_class = 'reservation-view-page';
 <?php if ($validQrScan): ?>
     <main class="qr-checkin-result-main">
         <section class="qr-checkin-result" role="status" aria-live="polite">
-            <?php if ($checkinResult === 'used'): ?>
+            <?php if ($checkinResult === 'on going'): ?>
                 <span class="qr-checkin-check"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
                 <h1>Check-in complete!</h1>
-                <p>Your reservation has been checked in.</p>
+                <p>Your reservation is now <strong>on going</strong>.</p>
+            <?php elseif ($checkinResult === 'already-on-going'): ?>
+                <span class="qr-checkin-check qr-checkin-check-info"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                <h1>Already checked in</h1>
+                <p>This reservation is already on going.</p>
+            <?php elseif ($checkinResult === 'used'): ?>
+                <span class="qr-checkin-check"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                <h1>Reservation completed!</h1>
+                <p>Your reservation has been marked as used.</p>
             <?php elseif ($checkinResult === 'already-used'): ?>
                 <span class="qr-checkin-check qr-checkin-check-info"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
                 <h1>Already checked in</h1>
@@ -250,17 +266,28 @@ $body_class = 'reservation-view-page';
         <section class="card reservation-view-card">
             <div class="card-header profile-panel-heading">
                 <span><i class="bi bi-calendar2-check me-2"></i>Reservation details</span>
-                <span class="badge text-bg-<?php echo in_array($res['status'], ['confirmed', 'completed'], true) ? 'success' : ($res['status'] === 'cancelled' ? 'danger' : ($res['status'] === 'pending' ? 'warning text-dark' : ($res['status'] === 'unused' ? 'secondary' : 'secondary'))); ?>">
+                <span class="badge text-bg-<?php 
+                    $st = $res['status'];
+                    if (in_array($st, ['confirmed', 'on going', 'used'], true)) echo 'success';
+                    elseif ($st === 'cancelled') echo 'danger';
+                    elseif ($st === 'pending') echo 'warning text-dark';
+                    elseif ($st === 'unused') echo 'secondary';
+                    else echo 'secondary';
+                ?>">
                     <?php echo htmlspecialchars(ucfirst($res['status'])); ?>
                 </span>
             </div>
             <div class="card-body">
-                <?php if ($checkinResult === 'used'): ?>
+                <?php if ($checkinResult === 'on going'): ?>
+                    <div class="alert alert-success fw-bold text-center fs-4" role="status">Reservation On Going</div>
+                <?php elseif ($checkinResult === 'already-on-going'): ?>
+                    <div class="alert alert-info" role="status">This reservation is already on going.</div>
+                <?php elseif ($checkinResult === 'used'): ?>
                     <div class="alert alert-success fw-bold text-center fs-4" role="status">Reservation Used</div>
                 <?php elseif ($checkinResult === 'already-used'): ?>
                     <div class="alert alert-info" role="status">This reservation has already been marked as used.</div>
                 <?php elseif ($checkinResult === 'unavailable'): ?>
-                    <div class="alert alert-warning" role="status">Only confirmed reservations can be marked as used.</div>
+                    <div class="alert alert-warning" role="status">Only confirmed reservations can be marked as on going.</div>
                 <?php endif; ?>
                 <dl class="reservation-view-details">
                     <div><dt>Facility</dt><dd><?php echo htmlspecialchars($res['name']); ?></dd></div>

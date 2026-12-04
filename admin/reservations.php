@@ -190,7 +190,14 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
                     <td><?php echo htmlspecialchars($reservationEnd); ?></td>
                     <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
                     <td>
-                        <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
+                        <span class="badge bg-<?php 
+                            $st = $r['status'];
+                            if (in_array($st, ['confirmed', 'on going', 'used'], true)) echo 'success';
+                            elseif ($st === 'cancelled') echo 'danger';
+                            elseif ($st === 'pending') echo 'warning text-dark';
+                            elseif ($st === 'unused') echo 'secondary';
+                            else echo 'secondary';
+                        ?>">
                             <?php echo ucfirst($r['status']); ?>
                         </span>
                     </td>
@@ -301,7 +308,14 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
                     <td><?php echo htmlspecialchars($reservationEnd); ?></td>
                     <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
                     <td>
-                        <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
+                        <span class="badge bg-<?php 
+                            $st = $r['status'];
+                            if (in_array($st, ['confirmed', 'on going', 'used'], true)) echo 'success';
+                            elseif ($st === 'cancelled') echo 'danger';
+                            elseif ($st === 'pending') echo 'warning text-dark';
+                            elseif ($st === 'unused') echo 'secondary';
+                            else echo 'secondary';
+                        ?>">
                             <?php echo htmlspecialchars(ucfirst($r['status'])); ?>
                         </span>
                     </td>
