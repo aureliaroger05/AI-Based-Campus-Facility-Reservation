@@ -192,7 +192,7 @@ if (isset($_GET['partial'])) {
         <span><i class="bi bi-list-check me-2"></i>Current and upcoming reservations</span>
         <div class="d-flex align-items-center gap-2">
             <label class="small text-muted mb-0" for="reservationMonthFilter">Month:</label>
-            <select id="reservationMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;">
+            <select id="reservationMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?month=' + encodeURIComponent(this.value);">
                 <?php foreach ($availableMonths as $m): ?>
                     <?php $mLabel = $m === 'unknown' ? 'Date not set' : (new DateTimeImmutable($m . '-01'))->format('F Y'); ?>
                     <option value="<?php echo htmlspecialchars($m, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $m === $selectedMonth ? 'selected' : ''; ?>><?php echo htmlspecialchars($mLabel, ENT_QUOTES, 'UTF-8'); ?></option>
@@ -319,19 +319,5 @@ if (isset($_GET['partial'])) {
 </main>
 
 <div style="height: 1px;"></div>
-<script>
-(function () {
-    const select = document.getElementById('reservationMonthFilter');
-    const container = document.getElementById('reservationsTableContainer');
-    if (!select || !container) return;
-    select.addEventListener('change', function () {
-        const month = select.value;
-        fetch('reservations.php?month=' + encodeURIComponent(month) + '&partial=1', { credentials: 'same-origin', cache: 'no-store' })
-            .then(function (r) { return r.text(); })
-            .then(function (html) { container.innerHTML = html; })
-            .catch(function () { window.location.href = 'reservations.php?month=' + encodeURIComponent(month); });
-    });
-})();
-</script>
 <?php require '../footer.php'; ?>
 
