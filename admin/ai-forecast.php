@@ -790,8 +790,4 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
     </div>
 </main>
 
-<script>
-// Auto-refresh the forecast every 60 seconds for near-realtime data
-setTimeout(function () { window.location.reload(); }, 60000);
-</script>
 <?php require '../footer.php'; ?>

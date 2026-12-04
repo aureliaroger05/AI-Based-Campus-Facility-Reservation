@@ -29,7 +29,7 @@ function getForecast($facility_id, $days_ahead = 90) {
 
     // Cap per-day baseline to avoid inflated single-day spikes
     $max_daily = !empty($counts) ? max($counts) : 0;
-    $baseline_cap = max(1, (int)round($max_daily * 1.5));
+    $baseline_cap = max(1, (int)round($max_daily));
 
     $weekdayUsage = [];
     foreach ($data as $usageDay) {
@@ -52,11 +52,11 @@ function getForecast($facility_id, $days_ahead = 90) {
         $date = date('Y-m-d', strtotime("+$i days"));
         $weekday = (int)date('w', strtotime($date));
         $baseline = $weekdayAverages[$weekday] ?? $avg_usage;
-        // Blend weekday pattern with overall median to smooth noise
-        $blended = (0.6 * $baseline) + (0.4 * $median_usage);
+        // Blend weekday pattern with overall median to smooth noise (favor median)
+        $blended = (0.3 * $baseline) + (0.7 * $median_usage);
         $pred = round($blended * $trend_factor);
-        // Cap projection at 2x the historical median to keep it realistic
-        $pred = min($pred, max(1, $median_usage * 2));
+        // Cap projection at 1.5x the historical median to keep it realistic
+        $pred = min($pred, max(1, (int)round($median_usage * 1.5)));
         $forecast[] = ['date' => $date, 'predicted_usage' => max(0, $pred)];
     }
     return $forecast;
