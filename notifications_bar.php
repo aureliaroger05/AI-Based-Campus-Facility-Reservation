@@ -15,6 +15,7 @@ $notificationIcons = [
     'confirmed' => 'bi-check2-circle',
     'completed' => 'bi-patch-check',
     'cancelled' => 'bi-x-circle',
+    'unused' => 'bi-dash-circle',
 ];
 $notificationSummary = $notificationCount === 0
     ? 'All caught up'

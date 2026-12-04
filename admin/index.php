@@ -260,12 +260,13 @@ $recentReservations = $pdo->query(
                         <ul class="admin-recent-list">
                             <?php foreach ($recentReservations as $recentReservation): ?>
                                 <?php
-                                $statusClass = [
-                                    'pending' => 'pending',
-                                    'confirmed' => 'confirmed',
-                                    'completed' => 'completed',
-                                    'cancelled' => 'cancelled',
-                                ][$recentReservation['status']] ?? 'pending';
+$statusClass = [
+    'pending' => 'pending',
+    'confirmed' => 'confirmed',
+    'completed' => 'completed',
+    'cancelled' => 'cancelled',
+    'unused' => 'unused',
+][$recentReservation['status']] ?? 'pending';
                                 ?>
                                 <li class="admin-recent-item" data-admin-search-item>
                                     <span class="admin-recent-icon"><i class="bi bi-calendar2-check"></i></span>

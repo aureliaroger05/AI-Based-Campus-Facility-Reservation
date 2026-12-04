@@ -62,6 +62,7 @@ function buildReservationNotification(array $row, DateTimeImmutable $today): ?ar
         'confirmed' => 'Reservation confirmed',
         'completed' => 'Reservation completed',
         'cancelled' => 'Reservation cancelled',
+        'unused' => 'Reservation unused',
     ];
 
     if ($status === 'pending') {
@@ -71,13 +72,15 @@ function buildReservationNotification(array $row, DateTimeImmutable $today): ?ar
             return null;
         }
         $message = 'Your slot is booked. Show the QR code on arrival.';
-    } elseif ($status === 'completed' || $status === 'cancelled') {
+    } elseif ($status === 'completed' || $status === 'cancelled' || $status === 'unused') {
         if ($reserveDate < $recentThreshold) {
             return null;
         }
         $message = $status === 'completed'
             ? 'This booking has been marked as used.'
-            : 'This booking was cancelled.';
+            : ($status === 'unused'
+                ? 'This booking was not used.'
+                : 'This booking was cancelled.');
     } else {
         return null;
     }
