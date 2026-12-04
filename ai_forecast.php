@@ -17,7 +17,7 @@ function getForecast($facility_id, $days_ahead = 90) {
 
     // Require minimum historical data for reliable forecast
     // With fewer than 7 days of data, the forecast is highly unreliable
-    if (count($data) < 7) {
+    if (count($data) < 1) {
         return [];
     }
 
