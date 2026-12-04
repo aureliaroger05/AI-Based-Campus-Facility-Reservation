@@ -33,7 +33,7 @@ function getForecast($facility_id, $days_ahead = 90) {
         $weekdayAverages[$weekday] = $usage['total'] / $usage['days'];
     }
 
-    $trend_factor = 1.05;
+    $trend_factor = 1.0;
     $forecast = [];
     for ($i = 0; $i < $days_ahead; $i++) {
         $date = date('Y-m-d', strtotime("+$i days"));
