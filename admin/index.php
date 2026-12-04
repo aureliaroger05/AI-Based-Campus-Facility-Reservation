@@ -90,7 +90,25 @@ $recentReservations = $pdo->query(
     "LEFT JOIN facilities f ON r.facility_id = f.id " .
     "ORDER BY r.created_at DESC LIMIT 4"
 )->fetchAll();
+
+require_once '../ai_forecast.php';
+$dashboardForecasts = getAllForecasts();
+$facilityNames = [];
+foreach (getFacilities() as $facility) {
+    $facilityNames[(int)$facility['id']] = (string)$facility['name'];
+}
+$dashboardForecastRows = [];
+foreach ($dashboardForecasts as $fid => $fcast) {
+    if (empty($fcast)) continue;
+    $dashboardForecastRows[] = [
+        'facility' => $facilityNames[(int)$fid] ?? 'Facility #' . (int)$fid,
+        'days' => count($fcast),
+        'total' => array_sum(array_column($fcast, 'predicted_usage')),
+        'peak' => max(array_column($fcast, 'predicted_usage')),
+    ];
+}
 ?>
+
 
 <div class="admin-dashboard-shell">
     <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
@@ -292,6 +310,44 @@ $statusClass = [
             </section>
         </div>
     </div>
+
+    <section class="card admin-insights-card mt-4">
+        <div class="card-header admin-insights-heading">
+            <div>
+                <h3 class="h6 mb-1">Usage forecast (90 days)</h3>
+                <p class="small mb-0">Projected bookings per facility</p>
+            </div>
+            <a class="admin-insights-link" href="ai-forecast.php">View full forecast <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="card-body p-0">
+            <?php if (empty($dashboardForecastRows)): ?>
+                <p class="text-muted text-center py-3 mb-0">No forecasts available yet.</p>
+            <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0 admin-data-table">
+                        <thead>
+                            <tr>
+                                <th>Facility</th>
+                                <th>Forecast days</th>
+                                <th>Total projected</th>
+                                <th>Peak day</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($dashboardForecastRows as $row): ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($row['facility'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                    <td><?php echo (int)$row['days']; ?></td>
+                                    <td><?php echo (int)$row['total']; ?></td>
+                                    <td><?php echo (int)$row['peak']; ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
 
     <div class="row g-4 mt-1 admin-management-row">
         <div class="col-xl-6">
