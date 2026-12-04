@@ -202,8 +202,9 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                     <div>
                         <h4>Projected usage</h4>
                         <p>
-                            The number shows expected daily reservations. Based on your last
-                            30 days of booking patterns, adjusted for day-of-week trends.
+                            The number shows expected daily reservations based on your last
+                            30 days of booking patterns, using median usage and day-of-week
+                            trends for a realistic estimate.
                         </p>
                     </div>
                 </article>
@@ -228,10 +229,11 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                     </span>
 
                     <div>
-                        <h4>5% growth assumption</h4>
+                        <h4>Conservative projection</h4>
                         <p>
-                            A modest upward trend is applied. Treat forecasts as planning
-                            guides, not guarantees.
+                            Projections use your median usage and weekday patterns,
+                            capped to avoid inflated spikes. No artificial growth is applied.
+                            Treat forecasts as planning guides, not guarantees.
                         </p>
                     </div>
                 </article>
