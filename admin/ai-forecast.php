@@ -244,10 +244,11 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                     </span>
 
                     <div>
-                        <h4>Needs history to work</h4>
+                        <h4>Minimum data required</h4>
                         <p>
-                            Facilities with no recent reservations won't appear.
-                            More data = better predictions.
+                            Facilities need at least <strong>7 days of reservation history</strong>
+                            within the last 30 days to generate a forecast. With fewer data
+                            points, projections would be unreliable. More history = better predictions.
                         </p>
                     </div>
                 </article>
