@@ -208,14 +208,14 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                         <?php if ((int)$pendingReservations['total'] > 0): ?>
                         <div class="admin-notification-section">
                             <div class="admin-notification-section-title">Admin</div>
-                            <div class="admin-notification-item" aria-live="polite">
+                            <a class="admin-notification-item" href="reservations.php" data-admin-shell-view="reservations" aria-live="polite">
                                 <span class="admin-notification-item-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>
                                 <div>
                                     <strong>Reservation requests</strong>
                                     <p data-admin-notification-message><?php echo (int)$pendingReservations['total'] . ' reservation' . ((int)$pendingReservations['total'] === 1 ? '' : 's') . ' waiting for review.'; ?></p>
                                 </div>
-                            </div>
-                            <a href="reservations.php" data-admin-shell-view="reservations">Review reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                            </a>
+                            <a class="admin-notification-footer" href="reservations.php" data-admin-shell-view="reservations">Review reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                         </div>
                         <?php endif; ?>
 
