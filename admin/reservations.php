@@ -115,6 +115,52 @@ $selectedMonthReservations = $reservationsByMonth[$selectedMonth] ?? [];
 $selectedMonthLabel = $selectedMonth === 'unknown'
     ? 'Date not set'
     : (new DateTimeImmutable($selectedMonth . '-01'))->format('F Y');
+
+// Partial AJAX response: render only the reservations table
+if (isset($_GET['partial'])) {
+    header('Content-Type: text/html; charset=UTF-8');
+    if (empty($reservationsByMonth)) {
+        echo '<p class="text-muted text-center py-3 mb-0">There are no current or upcoming reservations.</p>';
+        exit;
+    }
+    if (empty($selectedMonthReservations)) {
+        echo '<p class="text-muted text-center py-3 mb-0">No reservations for the selected month.</p>';
+        exit;
+    }
+    echo '<div class="table-responsive"><table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="Current reservations for ' . htmlspecialchars($selectedMonthLabel, ENT_QUOTES, 'UTF-8') . '"><thead><tr><th>ID</th><th>User</th><th>Facility</th><th>Day</th><th>Start Time</th><th>End Time</th><th>Purpose</th><th>Status</th><th>QR</th><th>Actions</th></tr></thead><tbody>';
+    foreach ($selectedMonthReservations as $r) {
+        $reservationStart = $r['start_time'] ?? '';
+        if ($reservationStart === '' || $reservationStart === '00:00:00') $reservationStart = $r['reserve_time'] ?? '';
+        $reservationEnd = $r['end_time'] ?? '';
+        if ($reservationEnd === '00:00:00') $reservationEnd = '—';
+        $badge = $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning')));
+        echo '<tr>';
+        echo '<td>' . (int)$r['id'] . '</td>';
+        echo '<td>' . htmlspecialchars($r['username']) . '</td>';
+        echo '<td>' . htmlspecialchars($r['facility']) . '</td>';
+        echo '<td>' . htmlspecialchars($r['reserve_date'] ?? '') . '</td>';
+        echo '<td>' . htmlspecialchars($reservationStart) . '</td>';
+        echo '<td>' . htmlspecialchars($reservationEnd) . '</td>';
+        echo '<td>' . htmlspecialchars($r['reason'] ?? '') . '</td>';
+        echo '<td><span class="badge bg-' . $badge . '">' . ucfirst($r['status']) . '</span></td>';
+        echo '<td>';
+        if (!empty($r['qr_code_path'])) echo '<a href="../view_res.php?id=' . (int)$r['id'] . '" target="_blank" rel="noopener">View QR</a>';
+        else echo 'N/A';
+        echo '</td>';
+        echo '<td>';
+        if (in_array($r['status'], ['pending', 'confirmed'], true)) {
+            echo '<form method="POST" class="d-inline"><input type="hidden" name="res_id" value="' . (int)$r['id'] . '">';
+            if ($r['status'] === 'pending') echo '<button type="submit" name="confirm" class="btn btn-success btn-sm"' . (!$isWorkingHours ? ' disabled title="Only available 8:00 AM - 5:00 PM (Manila time)"' : '') . '>Confirm</button>';
+            echo '<button type="submit" name="cancel" class="btn btn-warning btn-sm" data-confirm="Cancel this reservation?">Cancel</button></form>';
+        } else {
+            echo '<span class="text-muted">Handled</span>';
+        }
+        echo '</td>';
+        echo '</tr>';
+    }
+    echo '</tbody></table></div>';
+    exit;
+}
 ?>
 
 
@@ -146,7 +192,7 @@ $selectedMonthLabel = $selectedMonth === 'unknown'
         <span><i class="bi bi-list-check me-2"></i>Current and upcoming reservations</span>
         <div class="d-flex align-items-center gap-2">
             <label class="small text-muted mb-0" for="reservationMonthFilter">Month:</label>
-            <select id="reservationMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?month=' + encodeURIComponent(this.value);">
+            <select id="reservationMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;">
                 <?php foreach ($availableMonths as $m): ?>
                     <?php $mLabel = $m === 'unknown' ? 'Date not set' : (new DateTimeImmutable($m . '-01'))->format('F Y'); ?>
                     <option value="<?php echo htmlspecialchars($m, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $m === $selectedMonth ? 'selected' : ''; ?>><?php echo htmlspecialchars($mLabel, ENT_QUOTES, 'UTF-8'); ?></option>
@@ -158,7 +204,7 @@ $selectedMonthLabel = $selectedMonth === 'unknown'
             <span class="badge text-bg-primary"><?php echo count($selectedMonthReservations); ?> in <?php echo htmlspecialchars($selectedMonthLabel, ENT_QUOTES, 'UTF-8'); ?></span>
         </div>
     </div>
-    <div class="card-body">
+    <div class="card-body" id="reservationsTableContainer">
     <?php if (empty($reservationsByMonth)): ?>
         <p class="text-muted text-center py-3 mb-0">There are no current or upcoming reservations.</p>
     <?php elseif (empty($selectedMonthReservations)): ?>
@@ -264,5 +310,19 @@ $selectedMonthLabel = $selectedMonth === 'unknown'
 </main>
 
 <div style="height: 1px;"></div>
+<script>
+(function () {
+    const select = document.getElementById('reservationMonthFilter');
+    const container = document.getElementById('reservationsTableContainer');
+    if (!select || !container) return;
+    select.addEventListener('change', function () {
+        const month = select.value;
+        fetch('reservations.php?month=' + encodeURIComponent(month) + '&partial=1', { credentials: 'same-origin' })
+            .then(function (r) { return r.text(); })
+            .then(function (html) { container.innerHTML = html; })
+            .catch(function () { window.location.href = 'reservations.php?month=' + encodeURIComponent(month); });
+    });
+})();
+</script>
 <?php require '../footer.php'; ?>
 
