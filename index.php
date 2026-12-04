@@ -734,10 +734,6 @@ $calendarPagePath = ($qsPos !== false ? substr($uri, 0, $qsPos) : $uri) ?: '/ind
             <div class="navbar-nav ms-auto">
                 <?php require __DIR__ . '/notifications_bar.php'; ?>
                 <?php if (isLoggedIn()): ?>
-                    <?php $navUser = getCurrentUser(); $navImage = $navUser['profile_image'] ?? ''; ?>
-                    <?php if (!empty($navImage)): ?>
-                        <a class="nav-link navbar-profile-link" href="profile.php"><img class="navbar-profile-photo" src="<?php echo htmlspecialchars($navImage, ENT_QUOTES, 'UTF-8'); ?>?v=<?php echo (int)@filemtime(__DIR__ . DIRECTORY_SEPARATOR . $navImage); ?>" alt="Profile photo"></a>
-                    <?php endif; ?>
                     <a class="nav-link" href="index.php"><i class="bi bi-house"></i> Home</a>
                     <a class="nav-link" href="profile.php"><i class="bi bi-person"></i> Profile</a>
                     <?php if (isAdmin()): ?>
