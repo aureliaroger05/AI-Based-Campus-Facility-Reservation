@@ -65,5 +65,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     dialog.addEventListener('hidden.bs.modal', function () {
         pendingAction = null;
+        // Clean up any orphaned backdrops
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('padding-right');
     });
 });
