@@ -116,7 +116,16 @@ $recentReservations = $pdo->query(
         </nav>
 
         <div class="admin-sidebar-footer">
-            <span class="admin-user-avatar"><?php echo htmlspecialchars(strtoupper(substr((string)($_SESSION['username'] ?? 'A'), 0, 1)), ENT_QUOTES, 'UTF-8'); ?></span>
+            <a href="../profile.php" class="admin-user-avatar-link" aria-label="View profile">
+                <?php
+                $adminProfileImage = getCurrentUser()['profile_image'] ?? '';
+                if (!empty($adminProfileImage)):
+                ?>
+                    <img class="admin-user-avatar admin-user-avatar-photo" src="../<?php echo htmlspecialchars($adminProfileImage, ENT_QUOTES, 'UTF-8'); ?>?v=<?php echo (int)@filemtime(__DIR__ . '/../' . $adminProfileImage); ?>" alt="Profile photo">
+                <?php else: ?>
+                    <span class="admin-user-avatar"><?php echo htmlspecialchars(strtoupper(substr((string)($_SESSION['username'] ?? 'A'), 0, 1)), ENT_QUOTES, 'UTF-8'); ?></span>
+                <?php endif; ?>
+            </a>
             <span class="admin-sidebar-user"><strong><?php echo htmlspecialchars($_SESSION['username'] ?? 'Admin', ENT_QUOTES, 'UTF-8'); ?></strong><small>Administrator</small></span>
             <a class="admin-logout-link" href="../logout.php" data-confirm="Are you sure you want to log out?" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></a>
         </div>
