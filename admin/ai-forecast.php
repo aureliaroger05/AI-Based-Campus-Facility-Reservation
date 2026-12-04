@@ -282,7 +282,7 @@ $monthlyForecasts = $monthlyForecasts ?? [];
                 <span class="forecast-section-kicker">Facility insights</span>
                 <h2>Upcoming demand per facility</h2>
             </div>
-            <?php if ($forecastFacilityCount > 0): ?>
+            <?php if (($forecastFacilityCount ?? 0) > 0): ?>
                 <span class="forecast-live-indicator"><span></span>Forecast ready</span>
             <?php endif; ?>
         </div>
