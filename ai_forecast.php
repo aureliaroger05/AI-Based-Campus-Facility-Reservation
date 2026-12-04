@@ -5,16 +5,19 @@ require_once 'facilities.php';
 if (!function_exists('getForecast')) {
 function getForecast($facility_id, $days_ahead = 90) {
     $pdo = getDB();
+    // Use the previous calendar month as the basis for prediction
+    $prevMonthStart = date('Y-m-01', strtotime('first day of last month'));
+    $prevMonthEnd = date('Y-m-t', strtotime('last day of last month'));
     $stmt = $pdo->prepare(
         "SELECT reserve_date, SUM(usage_count) AS count FROM usage_logs " .
-        "WHERE facility_id = ? AND reserve_date <= CURDATE() " .
-        "GROUP BY reserve_date ORDER BY reserve_date DESC LIMIT 30"
+        "WHERE facility_id = ? AND reserve_date BETWEEN ? AND ? " .
+        "GROUP BY reserve_date ORDER BY reserve_date ASC"
     );
-    $stmt->execute([$facility_id]);
+    $stmt->execute([$facility_id, $prevMonthStart, $prevMonthEnd]);
     $data = $stmt->fetchAll();
-    
+
     if (empty($data)) return [];
-    
+
     $total_count = array_sum(array_column($data, 'count'));
     $days_count = count($data);
     $avg_usage = $days_count > 0 ? $total_count / $days_count : 0;

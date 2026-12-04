@@ -145,7 +145,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                     <span class="forecast-explainer-icon"><i class="bi bi-bar-chart"></i></span>
                     <div>
                         <h4>Projected usage</h4>
-                        <p>The number shows expected daily reservations. Based on your last 30 days of booking patterns, adjusted for day-of-week trends.</p>
+                        <p>The number shows expected daily reservations. Based on the previous month's booking patterns, adjusted for day-of-week trends.</p>
                     </div>
                 </article>
                 <article class="forecast-explainer-card">
