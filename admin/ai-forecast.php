@@ -178,7 +178,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                 <h1>Usage forecast</h1>
 
                 <p>
-                    Plan ahead with a 3-month facility demand outlook grouped by calendar month. Projections are based on your last 30 days of booking patterns, adjusted for day-of-week trends.
+                    Plan ahead with a next-month facility demand outlook grouped by calendar month. Projections are based on your last 30 days of booking patterns, adjusted for day-of-week trends.
                 </p>
             </div>
 

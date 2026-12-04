@@ -12,9 +12,9 @@ function getForecast($facility_id, $days_ahead = 90) {
     );
     $stmt->execute([$facility_id]);
     $data = $stmt->fetchAll();
-    
+
     if (empty($data)) return [];
-    
+
     $total_count = array_sum(array_column($data, 'count'));
     $days_count = count($data);
     $avg_usage = $days_count > 0 ? $total_count / $days_count : 0;
@@ -47,9 +47,12 @@ function getForecast($facility_id, $days_ahead = 90) {
     }
 
     $trend_factor = 1.0;
+    // Predict only the next month (skip current month)
+    $startDate = new DateTimeImmutable('first day of next month');
+    $daysInMonth = (int)$startDate->format('t');
     $forecast = [];
-    for ($i = 0; $i < $days_ahead; $i++) {
-        $date = date('Y-m-d', strtotime("+$i days"));
+    for ($i = 0; $i < $daysInMonth; $i++) {
+        $date = $startDate->modify("+$i days")->format('Y-m-d');
         $weekday = (int)date('w', strtotime($date));
         $baseline = $weekdayAverages[$weekday] ?? $avg_usage;
         // Blend weekday pattern with overall median to smooth noise (favor median)
