@@ -178,7 +178,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                 <h1>Usage forecast</h1>
 
                 <p>
-                    Plan ahead with a 90-day facility demand outlook grouped by calendar month.
+                    Plan ahead with a 3-month facility demand outlook grouped by calendar month. Projections are based on your last 30 days of booking patterns, adjusted for day-of-week trends.
                 </p>
             </div>
 
@@ -321,7 +321,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
 
                 <div class="forecast-month-grid">
 
-                    <?php foreach ($monthlyForecasts as $monthForecast): ?>
+                    <?php $monthCount = 0; foreach ($monthlyForecasts as $monthForecast): if ($monthCount >= 3) break; $monthCount++; ?>
 
                         <article class="forecast-month-card">
 
