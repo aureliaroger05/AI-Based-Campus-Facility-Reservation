@@ -224,7 +224,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                             <div class="admin-notification-section-title">Your Updates</div>
                             <div class="admin-notification-list">
                                 <?php foreach ($userNotificationItems as $notification): ?>
-                                <a class="admin-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="<?php echo htmlspecialchars('../profile.php', ENT_QUOTES, 'UTF-8'); ?>">
+                                <a class="admin-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="../profile.php" data-admin-shell-view="profile">
                                     <span class="admin-notification-item-icon" aria-hidden="true">
                                         <i class="bi <?php echo htmlspecialchars($notificationIcons[$notification['status']] ?? 'bi-info-circle', ENT_QUOTES, 'UTF-8'); ?>"></i>
                                     </span>
@@ -236,7 +236,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                                 </a>
                                 <?php endforeach; ?>
                             </div>
-                            <a class="admin-notification-footer" href="../profile.php">View my reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                            <a class="admin-notification-footer" href="../profile.php" data-admin-shell-view="profile">View my reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                         </div>
                         <?php endif; ?>
 
