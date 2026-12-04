@@ -18,19 +18,32 @@ function getForecast($facility_id, $days_ahead = 90) {
     $total_count = array_sum(array_column($data, 'count'));
     $days_count = count($data);
     $avg_usage = $days_count > 0 ? $total_count / $days_count : 0;
+
+    // Use median for robustness against outlier days
+    $counts = array_map('intval', array_column($data, 'count'));
+    sort($counts);
+    $mid = (int)floor(count($counts) / 2);
+    $median_usage = count($counts) === 0 ? 0 : (count($counts) % 2 === 1
+        ? $counts[$mid]
+        : ($counts[$mid - 1] + $counts[$mid]) / 2);
+
+    // Cap per-day baseline to avoid inflated single-day spikes
+    $max_daily = !empty($counts) ? max($counts) : 0;
+    $baseline_cap = max(1, (int)round($max_daily * 1.5));
+
     $weekdayUsage = [];
     foreach ($data as $usageDay) {
         $weekday = (int)date('w', strtotime($usageDay['reserve_date']));
         if (!isset($weekdayUsage[$weekday])) {
             $weekdayUsage[$weekday] = ['total' => 0, 'days' => 0];
         }
-        $weekdayUsage[$weekday]['total'] += (int)$usageDay['count'];
+        $weekdayUsage[$weekday]['total'] += min((int)$usageDay['count'], $baseline_cap);
         $weekdayUsage[$weekday]['days']++;
     }
 
     $weekdayAverages = [];
     foreach ($weekdayUsage as $weekday => $usage) {
-        $weekdayAverages[$weekday] = $usage['total'] / $usage['days'];
+        $weekdayAverages[$weekday] = $usage['days'] > 0 ? $usage['total'] / $usage['days'] : $avg_usage;
     }
 
     $trend_factor = 1.0;
@@ -39,7 +52,11 @@ function getForecast($facility_id, $days_ahead = 90) {
         $date = date('Y-m-d', strtotime("+$i days"));
         $weekday = (int)date('w', strtotime($date));
         $baseline = $weekdayAverages[$weekday] ?? $avg_usage;
-        $pred = round($baseline * $trend_factor);
+        // Blend weekday pattern with overall median to smooth noise
+        $blended = (0.6 * $baseline) + (0.4 * $median_usage);
+        $pred = round($blended * $trend_factor);
+        // Cap projection at 2x the historical median to keep it realistic
+        $pred = min($pred, max(1, $median_usage * 2));
         $forecast[] = ['date' => $date, 'predicted_usage' => max(0, $pred)];
     }
     return $forecast;
