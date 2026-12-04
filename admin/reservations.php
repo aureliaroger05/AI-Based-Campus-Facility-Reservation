@@ -110,6 +110,17 @@ $groupReservationsByMonth = function (array $items, $newestFirst = false) {
 };
 $reservationsByMonth = $groupReservationsByMonth($reservations);
 $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
+
+// History month filter
+$historyMonths = array_keys($reservationHistoryByMonth);
+$selectedHistoryMonth = isset($_GET['history_month']) ? (string)$_GET['history_month'] : (!empty($historyMonths) ? $historyMonths[0] : '');
+if ($selectedHistoryMonth !== '' && !isset($reservationHistoryByMonth[$selectedHistoryMonth])) {
+    $selectedHistoryMonth = !empty($historyMonths) ? $historyMonths[0] : '';
+}
+$selectedHistoryLabel = ($selectedHistoryMonth === '' || $selectedHistoryMonth === 'unknown')
+    ? 'Date not set'
+    : (new DateTimeImmutable($selectedHistoryMonth . '-01'))->format('F Y');
+$selectedHistoryReservations = $selectedHistoryMonth !== '' ? ($reservationHistoryByMonth[$selectedHistoryMonth] ?? []) : [];
 ?>
 
 <main class="admin-reservations-main">
@@ -250,76 +261,87 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
     </section>
 
     <section class="card reservations-table-card mt-4">
-    <div class="card-header admin-section-heading">
+    <div class="card-header admin-section-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span><i class="bi bi-clock-history me-2"></i>Reservation history (past days)</span>
+        <div class="d-flex align-items-center gap-2">
+            <label class="small text-muted mb-0" for="historyMonthFilter">Month:</label>
+            <select id="historyMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?history_month=' + encodeURIComponent(this.value);">
+                <?php foreach ($historyMonths as $m): ?>
+                    <?php $mLabel = $m === 'unknown' ? 'Date not set' : (new DateTimeImmutable($m . '-01'))->format('F Y'); ?>
+                    <option value="<?php echo htmlspecialchars($m, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $m === $selectedHistoryMonth ? 'selected' : ''; ?>><?php echo htmlspecialchars($mLabel, ENT_QUOTES, 'UTF-8'); ?></option>
+                <?php endforeach; ?>
+                <?php if (empty($historyMonths)): ?>
+                    <option value="">No history</option>
+                <?php endif; ?>
+            </select>
+        </div>
     </div>
     <div class="card-body">
     <?php if (empty($reservationHistory)): ?>
         <p class="text-muted mb-0">There are no reservations from past days.</p>
+    <?php elseif (empty($selectedHistoryReservations)): ?>
+        <p class="text-muted mb-0">No reservations for the selected month.</p>
     <?php else: ?>
-            <?php foreach ($reservationHistoryByMonth as $monthKey => $monthReservations): ?>
-                <?php $monthLabel = $monthKey === 'unknown' ? 'Date not set' : (new DateTimeImmutable($monthKey . '-01'))->format('F Y'); ?>
-                <section class="card reservation-month-group">
-                    <div class="card-header forecast-report-month-heading">
-                        <h4><?php echo htmlspecialchars($monthLabel, ENT_QUOTES, 'UTF-8'); ?></h4>
-                        <span><?php echo count($monthReservations); ?> reservation<?php echo count($monthReservations) === 1 ? '' : 's'; ?></span>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Reservation history for ' . $monthLabel, ENT_QUOTES, 'UTF-8'); ?>">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>User</th>
-                                    <th>Facility</th>
-                                    <th>Day</th>
-                                    <th>Start Time</th>
-                                    <th>End Time</th>
-                                    <th>Purpose</th>
-                                    <th>Status</th>
-                                    <th>QR</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                <?php foreach ($monthReservations as $r): ?>
-                <?php
-                $reservationStart = $r['start_time'] ?? '';
-                if ($reservationStart === '' || $reservationStart === '00:00:00') {
-                    $reservationStart = $r['reserve_time'] ?? '';
-                }
-                $reservationEnd = $r['end_time'] ?? '';
-                if ($reservationEnd === '00:00:00') {
-                    $reservationEnd = '—';
-                }
-                ?>
-                <tr>
-                    <td><?php echo (int)$r['id']; ?></td>
-                    <td><?php echo htmlspecialchars($r['username']); ?></td>
-                    <td><?php echo htmlspecialchars($r['facility']); ?></td>
-                    <td><?php echo htmlspecialchars($r['reserve_date'] ?? ''); ?></td>
-                    <td><?php echo htmlspecialchars($reservationStart); ?></td>
-                    <td><?php echo htmlspecialchars($reservationEnd); ?></td>
-                    <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
-                    <td>
-                        <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
-                            <?php echo htmlspecialchars(ucfirst($r['status'])); ?>
-                        </span>
-                    </td>
-                    <td>
-                        <?php if (!empty($r['qr_code_path'])): ?>
-                            <a href="../view_res.php?id=<?php echo (int)$r['id']; ?>" target="_blank" rel="noopener">View QR</a>
-                        <?php else: ?>
-                            N/A
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-                            </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
+        <section class="card reservation-month-group">
+            <div class="card-header forecast-report-month-heading">
+                <h4><?php echo htmlspecialchars($selectedHistoryLabel, ENT_QUOTES, 'UTF-8'); ?></h4>
+                <span><?php echo count($selectedHistoryReservations); ?> reservation<?php echo count($selectedHistoryReservations) === 1 ? '' : 's'; ?></span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Reservation history for ' . $selectedHistoryLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Facility</th>
+                            <th>Day</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>QR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            <?php foreach ($selectedHistoryReservations as $r): ?>
+            <?php
+            $reservationStart = $r['start_time'] ?? '';
+            if ($reservationStart === '' || $reservationStart === '00:00:00') {
+                $reservationStart = $r['reserve_time'] ?? '';
+            }
+            $reservationEnd = $r['end_time'] ?? '';
+            if ($reservationEnd === '00:00:00') {
+                $reservationEnd = '—';
+            }
+            ?>
+            <tr>
+                <td><?php echo (int)$r['id']; ?></td>
+                <td><?php echo htmlspecialchars($r['username']); ?></td>
+                <td><?php echo htmlspecialchars($r['facility']); ?></td>
+                <td><?php echo htmlspecialchars($r['reserve_date'] ?? ''); ?></td>
+                <td><?php echo htmlspecialchars($reservationStart); ?></td>
+                <td><?php echo htmlspecialchars($reservationEnd); ?></td>
+                <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
+                <td>
+                    <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
+                        <?php echo htmlspecialchars(ucfirst($r['status'])); ?>
+                    </span>
+                </td>
+                <td>
+                    <?php if (!empty($r['qr_code_path'])): ?>
+                        <a href="../view_res.php?id=<?php echo (int)$r['id']; ?>" target="_blank" rel="noopener">View QR</a>
+                    <?php else: ?>
+                        N/A
+                    <?php endif; ?>
+                </td>
+            </tr>
             <?php endforeach; ?>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     <?php endif; ?>
     </div>
     </section>
