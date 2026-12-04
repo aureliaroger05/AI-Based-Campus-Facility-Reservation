@@ -17,11 +17,14 @@ require '../header.php';
 $pdo = getDB();
 require '../ai_forecast.php';
 $forecasts = getAllForecasts();
-$forecastFacilityCount = 0;
-$forecastPointCount = 0;
-$forecastWindow = 0;
-
-foreach ($forecasts as $fcast) {
+$forecastChartLabels = [];
+$forecastChartValues = [];
+foreach ($forecasts as $fid => $fcast) {
+    if (empty($fcast)) continue;
+    $forecastChartLabels[] = $facilityNames[(int)$fid] ?? 'Facility #' . (int)$fid;
+    $forecastChartValues[] = (int)array_sum(array_column($fcast, 'predicted_usage'));
+}
+?>
     if (empty($fcast)) {
         continue;
     }
@@ -191,6 +194,13 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                     <strong><?php echo array_sum(array_column($monthlyForecasts, 'total')); ?></strong>
                 </div>
             </article>
+        </section>
+
+        <section class="forecast-chart-section" aria-labelledby="forecast-chart-title">
+            <h3 id="forecast-chart-title" class="forecast-section-kicker">Projected bookings by room</h3>
+            <div class="forecast-chart-wrap" style="height: 320px;">
+                <canvas id="forecastBarChart"></canvas>
+            </div>
         </section>
 
         <?php if (!empty($monthlyForecasts)): ?>
@@ -411,6 +421,41 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
             <?php endif; endforeach; ?>
         </div>
         <?php endif; ?>
+
+        <script>
+            (function () {
+                const el = document.getElementById('forecastBarChart');
+                if (!el) return;
+                const labels = <?php echo json_encode($forecastChartLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+                const values = <?php echo json_encode($forecastChartValues, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+                const isDark = document.documentElement.dataset.adminTheme === 'dark';
+                const ticks = isDark ? '#c1ccda' : '#687b90';
+                const grid = isDark ? 'rgba(170,184,204,0.2)' : 'rgba(100,116,139,0.1)';
+                new Chart(el, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Projected bookings',
+                            data: values,
+                            backgroundColor: 'rgba(23,105,170,0.7)',
+                            borderColor: '#1769aa',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: grid }, ticks: { color: ticks, precision: 0 } },
+                            x: { grid: { display: false }, ticks: { color: ticks } }
+                        }
+                    }
+                });
+            })();
+        </script>
 
         <script>
             (function () {
