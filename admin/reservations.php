@@ -110,6 +110,18 @@ $groupReservationsByMonth = function (array $items, $newestFirst = false) {
 };
 $reservationsByMonth = $groupReservationsByMonth($reservations);
 $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
+
+// Month filter: default to current month
+$availableMonths = array_keys($reservationsByMonth);
+$currentMonthKey = date('Y-m');
+if (!in_array($currentMonthKey, $availableMonths, true) && !empty($availableMonths)) {
+    $currentMonthKey = $availableMonths[0];
+}
+$selectedMonth = isset($_GET['month']) ? (string)$_GET['month'] : $currentMonthKey;
+if (!isset($reservationsByMonth[$selectedMonth])) {
+    $selectedMonth = !empty($availableMonths) ? $availableMonths[0] : $currentMonthKey;
+}
+$selectedMonthLabel = $selectedMonth === 'unknown' ? 'Date not set' : (new DateTimeImmutable($selectedMonth . '-01'))->format('F Y');
 ?>
 
 <main class="admin-reservations-main">
@@ -137,15 +149,27 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
         <div class="alert alert-success text-center">The reservation is successful.</div>
     <?php endif; ?>
     <section class="card reservations-table-card">
-    <div class="card-header admin-section-heading">
+    <div class="card-header admin-section-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span><i class="bi bi-list-check me-2"></i>Current and upcoming reservations</span>
+        <div class="d-flex align-items-center gap-2">
+            <label class="small text-muted mb-0" for="reservationMonthFilter">Month:</label>
+            <select id="reservationMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?month=' + encodeURIComponent(this.value);">
+                <?php foreach ($availableMonths as $m): ?>
+                    <?php $mLabel = $m === 'unknown' ? 'Date not set' : (new DateTimeImmutable($m . '-01'))->format('F Y'); ?>
+                    <option value="<?php echo htmlspecialchars($m, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $m === $selectedMonth ? 'selected' : ''; ?>><?php echo htmlspecialchars($mLabel, ENT_QUOTES, 'UTF-8'); ?></option>
+                <?php endforeach; ?>
+                <?php if (empty($availableMonths)): ?>
+                    <option value="">No reservations</option>
+                <?php endif; ?>
+            </select>
+        </div>
     </div>
     <div class="card-body">
     <?php if (empty($reservationsByMonth)): ?>
         <p class="text-muted text-center py-3 mb-0">There are no current or upcoming reservations.</p>
     <?php else: ?>
-        <?php foreach ($reservationsByMonth as $monthKey => $monthReservations): ?>
-            <?php $monthLabel = $monthKey === 'unknown' ? 'Date not set' : (new DateTimeImmutable($monthKey . '-01'))->format('F Y'); ?>
+        <?php $monthKey = $selectedMonth; $monthReservations = $reservationsByMonth[$selectedMonth] ?? []; $monthLabel = $selectedMonthLabel; ?>
+        <?php if (!empty($monthReservations)): ?>
             <section class="card reservation-month-group">
                 <div class="card-header forecast-report-month-heading">
                     <h4><?php echo htmlspecialchars($monthLabel, ENT_QUOTES, 'UTF-8'); ?></h4>
@@ -244,7 +268,7 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
                     </div>
                 </div>
             </section>
-        <?php endforeach; ?>
+    <?php endif; ?>
     <?php endif; ?>
     </div>
     </section>
