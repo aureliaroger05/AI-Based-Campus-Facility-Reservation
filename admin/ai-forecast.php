@@ -106,7 +106,7 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
 $forecastFacilityCount = $forecastFacilityCount ?? 0;
 $forecastPointCount = $forecastPointCount ?? 0;
 $forecastWindow = $forecastWindow ?? 0;
-$monthlyForecasts = $monthlyForecasts ?? [];
+$monthlyForecasts = isset($monthlyForecasts) && is_array($monthlyForecasts) ? $monthlyForecasts : [];
 ?>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
@@ -181,7 +181,7 @@ $monthlyForecasts = $monthlyForecasts ?? [];
                 <span class="forecast-summary-icon forecast-summary-blue"><i class="bi bi-buildings"></i></span>
                 <div>
                     <span class="forecast-summary-label">Facilities with forecasts</span>
-                    <strong><?php echo $forecastFacilityCount ?? 0; ?></strong>
+                    <strong><?php echo ($forecastFacilityCount ?? 0); ?></strong>
                 </div>
             </article>
             <article class="forecast-summary-card">
