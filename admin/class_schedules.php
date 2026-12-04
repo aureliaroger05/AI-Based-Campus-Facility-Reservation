@@ -219,43 +219,72 @@ require '../header.php';
                 <?php if (!$scheduleRows): ?>
                     <p class="text-muted mb-0">No upcoming classes have been imported.</p>
                 <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-striped align-middle mb-0" data-pagination-page-size="10" data-pagination-label="Upcoming class schedules">
-                            <thead>
-                                <tr>
-                                    <th>Day</th>
-                                    <th>Date</th>
-                                    <th>Time</th>
-                                    <th>Facility</th>
-                                    <th>Subject</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($scheduleRows as $row): ?>
-                                    <tr>
-                                        <td><?php echo htmlspecialchars(date('l', strtotime($row['class_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
-                                        <td><?php echo htmlspecialchars(date('M j, Y', strtotime($row['class_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
-                                        <td>
-                                            <?php echo htmlspecialchars(date('g:i A', strtotime($row['start_time'])), ENT_QUOTES, 'UTF-8'); ?>
-                                            –
-                                            <?php echo htmlspecialchars(date('g:i A', strtotime($row['end_time'])), ENT_QUOTES, 'UTF-8'); ?>
-                                        </td>
-                                        <td><?php echo htmlspecialchars($row['facility_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                        <td><?php echo htmlspecialchars($row['subject'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                        <td>
-                                            <form method="POST" data-confirm="Delete this class schedule block?">
-                                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['class_schedule_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
-                                                <input type="hidden" name="schedule_id" value="<?php echo (int)$row['id']; ?>">
-                                                <button class="btn btn-sm btn-outline-danger" type="submit" name="delete_schedule">
-                                                    <i class="bi bi-trash me-1"></i>Delete
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                    <?php
+                    $scheduleRowsByDay = [];
+                    foreach ($scheduleRows as $row) {
+                        $dayName = date('l', strtotime($row['class_date']));
+                        $scheduleRowsByDay[$dayName][] = $row;
+                    }
+                    $dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                    $sortedDays = [];
+                    foreach ($dayOrder as $d) {
+                        if (isset($scheduleRowsByDay[$d])) $sortedDays[$d] = $scheduleRowsByDay[$d];
+                    }
+                    foreach ($scheduleRowsByDay as $d => $r) {
+                        if (!isset($sortedDays[$d])) $sortedDays[$d] = $r;
+                    }
+                    ?>
+                    <div class="accordion" id="scheduleDayAccordion">
+                        <?php $dayIndex = 0; foreach ($sortedDays as $dayName => $dayRows): $dayIndex++; $collapseId = 'scheduleDay' . $dayIndex; ?>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading<?php echo $dayIndex; ?>">
+                                <button class="accordion-button <?php echo $dayIndex > 1 ? 'collapsed' : ''; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $collapseId; ?>" aria-expanded="<?php echo $dayIndex === 1 ? 'true' : 'false'; ?>" aria-controls="<?php echo $collapseId; ?>">
+                                    <i class="bi bi-calendar3 me-2"></i><?php echo htmlspecialchars($dayName, ENT_QUOTES, 'UTF-8'); ?>
+                                    <span class="badge bg-primary rounded-pill ms-2"><?php echo count($dayRows); ?> block<?php echo count($dayRows) === 1 ? '' : 's'; ?></span>
+                                </button>
+                            </h2>
+                            <div id="<?php echo $collapseId; ?>" class="accordion-collapse collapse <?php echo $dayIndex === 1 ? 'show' : ''; ?>" aria-labelledby="heading<?php echo $dayIndex; ?>" data-bs-parent="#scheduleDayAccordion">
+                                <div class="accordion-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped align-middle mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Time</th>
+                                                    <th>Facility</th>
+                                                    <th>Subject</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($dayRows as $row): ?>
+                                                <tr>
+                                                    <td><?php echo htmlspecialchars(date('M j, Y', strtotime($row['class_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                                                    <td>
+                                                        <?php echo htmlspecialchars(date('g:i A', strtotime($row['start_time'])), ENT_QUOTES, 'UTF-8'); ?>
+                                                        –
+                                                        <?php echo htmlspecialchars(date('g:i A', strtotime($row['end_time'])), ENT_QUOTES, 'UTF-8'); ?>
+                                                    </td>
+                                                    <td><?php echo htmlspecialchars($row['facility_name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                                    <td><?php echo htmlspecialchars($row['subject'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                                    <td>
+                                                        <form method="POST" data-confirm="Delete this class schedule block?">
+                                                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['class_schedule_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                            <input type="hidden" name="schedule_id" value="<?php echo (int)$row['id']; ?>">
+                                                            <button class="btn btn-sm btn-outline-danger" type="submit" name="delete_schedule">
+                                                                <i class="bi bi-trash me-1"></i>Delete
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
                     </div>
                     <p class="small text-muted mt-2 mb-0">Showing up to 200 upcoming schedule rows.</p>
                 <?php endif; ?>
