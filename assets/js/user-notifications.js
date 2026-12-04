@@ -9,7 +9,7 @@
         cancelled: 'bi-x-circle'
     };
 
-
+    var MARK_READ_ENDPOINT = 'mark-notifications-read.php';
 
 
     function createTextElement(tagName, text) {
@@ -22,6 +22,7 @@
         var link = document.createElement('a');
         link.className = 'navbar-notification-item is-' + (item.status || 'pending');
         link.href = 'profile.php';
+        link.dataset.notificationId = item.id;
 
         var iconWrap = document.createElement('span');
         iconWrap.className = 'navbar-notification-item-icon';
@@ -55,6 +56,7 @@
         var summary = root.querySelector('[data-user-notification-summary]');
         var endpoint = root.dataset.endpoint || 'user-notifications.php';
         var pollTimer = null;
+        var currentNotificationIds = [];
 
         if (!toggle || !panel || !list) {
             return;
@@ -71,8 +73,10 @@
             var count = Number.isSafeInteger(feed.count) ? feed.count : items.length;
 
             list.replaceChildren();
+            currentNotificationIds = [];
             items.forEach(function (item) {
                 list.appendChild(createNotificationItem(item));
+                currentNotificationIds.push(item.id);
             });
 
             if (empty) {
@@ -91,6 +95,25 @@
                 'aria-label',
                 count === 0 ? 'Notifications, nothing pending' : 'Notifications, ' + count + ' need attention'
             );
+        }
+
+        function markAsRead() {
+            if (currentNotificationIds.length === 0) {
+                return Promise.resolve();
+            }
+            var ids = currentNotificationIds.slice(); // copy
+            currentNotificationIds = [];
+            return fetch(MARK_READ_ENDPOINT, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ reservation_ids: ids })
+            }).catch(function (err) {
+                console.warn('Failed to mark notifications as read:', err);
+            });
         }
 
         function refresh() {
@@ -123,6 +146,7 @@
             setOpen(isOpen);
             if (isOpen) {
                 refresh();
+                markAsRead();
             }
         });
 

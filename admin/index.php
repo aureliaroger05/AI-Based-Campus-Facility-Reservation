@@ -224,7 +224,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                             <div class="admin-notification-section-title">Your Updates</div>
                             <div class="admin-notification-list">
                                 <?php foreach ($userNotificationItems as $notification): ?>
-                                <a class="admin-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="../profile.php" data-admin-shell-view="profile">
+                                <a class="admin-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="../profile.php" data-admin-shell-view="profile" data-notification-id="<?php echo (int)$notification['id']; ?>">
                                     <span class="admin-notification-item-icon" aria-hidden="true">
                                         <i class="bi <?php echo htmlspecialchars($notificationIcons[$notification['status']] ?? 'bi-info-circle', ENT_QUOTES, 'UTF-8'); ?>"></i>
                                     </span>

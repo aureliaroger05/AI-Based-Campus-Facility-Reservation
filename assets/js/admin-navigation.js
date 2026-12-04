@@ -28,6 +28,7 @@
     const themeToggle = document.querySelector('[data-admin-theme-toggle]');
     const notificationToggle = document.querySelector('[data-admin-notifications-toggle]');
     const notificationPanel = document.getElementById('adminNotificationPanel');
+    const MARK_READ_ENDPOINT = 'mark-notifications-read.php';
 
     function updateChartTheme(isDark) {
         if (!window.Chart) return;
@@ -120,12 +121,39 @@
         if (returnFocus) notificationToggle.focus();
     }
 
+    function markAdminNotificationsAsRead() {
+        if (!notificationPanel) return;
+        // Find all notification items with data-notification-id in the user updates section
+        const items = notificationPanel.querySelectorAll('.admin-notification-item[data-notification-id]');
+        const ids = Array.from(items).map(function (el) {
+            return parseInt(el.dataset.notificationId, 10);
+        }).filter(function (id) {
+            return !isNaN(id);
+        });
+        if (ids.length === 0) return;
+
+        fetch(MARK_READ_ENDPOINT, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ reservation_ids: ids })
+        }).catch(function (err) {
+            console.warn('Failed to mark admin notifications as read:', err);
+        });
+    }
+
     document.addEventListener('click', function (event) {
         const toggle = event.target.closest('[data-admin-notifications-toggle]');
         if (toggle && notificationPanel) {
             const isOpening = notificationPanel.hidden;
             notificationPanel.hidden = !isOpening;
             toggle.setAttribute('aria-expanded', isOpening ? 'true' : 'false');
+            if (isOpening) {
+                markAdminNotificationsAsRead();
+            }
             return;
         }
 

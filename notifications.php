@@ -114,6 +114,12 @@ function getUserNotifications(int $userId): array
     $today = new DateTimeImmutable('today');
     $recentThreshold = $today->modify('-' . NOTIFICATION_RECENT_DAYS . ' days')->format('Y-m-d');
 
+    // Get unread notification IDs for this user
+    $stmtRead = $pdo->prepare("SELECT reservation_id FROM notification_reads WHERE user_id = ?");
+    $stmtRead->execute([$userId]);
+    $readIds = array_column($stmtRead->fetchAll(), 'reservation_id');
+    $readIdSet = array_flip($readIds);
+
     $stmt = $pdo->prepare(
         "SELECT r.id, r.reserve_date, r.status, r.start_time, r.end_time, f.name AS facility_name " .
         "FROM reservations r LEFT JOIN facilities f ON f.id = r.facility_id " .
@@ -129,6 +135,11 @@ function getUserNotifications(int $userId): array
     foreach ($stmt->fetchAll() as $row) {
         $item = buildReservationNotification($row, $today);
         if ($item === null) {
+            continue;
+        }
+
+        // Skip if already read
+        if (isset($readIdSet[$item['id']])) {
             continue;
         }
 
@@ -155,4 +166,29 @@ function getUserNotifications(int $userId): array
         'upcomingCount' => count($upcoming),
         'generatedAt' => gmdate('c'),
     ];
+}
+
+/**
+ * Mark notifications as read for a user.
+ */
+function markNotificationsAsRead(int $userId, array $reservationIds): int
+{
+    if ($userId <= 0 || empty($reservationIds)) {
+        return 0;
+    }
+
+    $pdo = getDB();
+    $placeholders = implode(',', array_fill(0, count($reservationIds), '?'));
+    $sql = "INSERT IGNORE INTO notification_reads (user_id, reservation_id) VALUES " .
+        implode(',', array_fill(0, count($reservationIds), "(?, ?)"));
+
+    $params = [];
+    foreach ($reservationIds as $resId) {
+        $params[] = $userId;
+        $params[] = $resId;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->rowCount();
 }
