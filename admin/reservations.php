@@ -268,10 +268,6 @@ $selectedMonthLabel = $selectedMonth === 'unknown'
     <?php endif; ?>
     </div>
     </section>
-        <?php endforeach; ?>
-    <?php endif; ?>
-    </div>
-    </section>
 
     <section class="card reservations-table-card mt-4">
     <div class="card-header admin-section-heading">
