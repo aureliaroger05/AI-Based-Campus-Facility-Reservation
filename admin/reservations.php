@@ -110,7 +110,23 @@ $groupReservationsByMonth = function (array $items, $newestFirst = false) {
 };
 $reservationsByMonth = $groupReservationsByMonth($reservations);
 $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true);
+
+// Month filter: default to current month (or first available month)
+$availableMonths = array_keys($reservationsByMonth);
+$currentMonthKey = date('Y-m');
+if (!in_array($currentMonthKey, $availableMonths, true) && !empty($availableMonths)) {
+    $currentMonthKey = $availableMonths[0];
+}
+$selectedMonth = isset($_GET['month']) ? (string)$_GET['month'] : $currentMonthKey;
+if (!isset($reservationsByMonth[$selectedMonth])) {
+    $selectedMonth = !empty($availableMonths) ? $availableMonths[0] : $currentMonthKey;
+}
+$selectedMonthReservations = $reservationsByMonth[$selectedMonth] ?? [];
+$selectedMonthLabel = $selectedMonth === 'unknown'
+    ? 'Date not set'
+    : (new DateTimeImmutable($selectedMonth . '-01'))->format('F Y');
 ?>
+
 
 <main class="admin-reservations-main">
 <div class="container-fluid admin-reservations-content">
@@ -137,113 +153,121 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
         <div class="alert alert-success text-center">The reservation is successful.</div>
     <?php endif; ?>
     <section class="card reservations-table-card">
-    <div class="card-header admin-section-heading">
+    <div class="card-header admin-section-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span><i class="bi bi-list-check me-2"></i>Current and upcoming reservations</span>
+        <div class="d-flex align-items-center gap-2">
+            <label class="small text-muted mb-0" for="reservationMonthFilter">Month:</label>
+            <select id="reservationMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?month=' + encodeURIComponent(this.value);">
+                <?php foreach ($availableMonths as $m): ?>
+                    <?php $mLabel = $m === 'unknown' ? 'Date not set' : (new DateTimeImmutable($m . '-01'))->format('F Y'); ?>
+                    <option value="<?php echo htmlspecialchars($m, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $m === $selectedMonth ? 'selected' : ''; ?>><?php echo htmlspecialchars($mLabel, ENT_QUOTES, 'UTF-8'); ?></option>
+                <?php endforeach; ?>
+                <?php if (empty($availableMonths)): ?>
+                    <option value="">No reservations</option>
+                <?php endif; ?>
+            </select>
+            <span class="badge text-bg-primary"><?php echo count($selectedMonthReservations); ?> in <?php echo htmlspecialchars($selectedMonthLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+        </div>
     </div>
     <div class="card-body">
     <?php if (empty($reservationsByMonth)): ?>
         <p class="text-muted text-center py-3 mb-0">There are no current or upcoming reservations.</p>
+    <?php elseif (empty($selectedMonthReservations)): ?>
+        <p class="text-muted text-center py-3 mb-0">No reservations for the selected month.</p>
     <?php else: ?>
-        <?php foreach ($reservationsByMonth as $monthKey => $monthReservations): ?>
-            <?php $monthLabel = $monthKey === 'unknown' ? 'Date not set' : (new DateTimeImmutable($monthKey . '-01'))->format('F Y'); ?>
-            <section class="card reservation-month-group">
-                <div class="card-header forecast-report-month-heading">
-                    <h4><?php echo htmlspecialchars($monthLabel, ENT_QUOTES, 'UTF-8'); ?></h4>
-                    <span><?php echo count($monthReservations); ?> reservation<?php echo count($monthReservations) === 1 ? '' : 's'; ?></span>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Current reservations for ' . $monthLabel, ENT_QUOTES, 'UTF-8'); ?>">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>User</th>
-                                <th>Facility</th>
-                                <th>Day</th>
-                                <th>Start Time</th>
-                                <th>End Time</th>
-                                <th>Purpose</th>
-                                <th>Status</th>
-                                <th>QR</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                <?php foreach ($monthReservations as $r): ?>
-                <?php
-                $reservationStart = $r['start_time'] ?? '';
-                if ($reservationStart === '' || $reservationStart === '00:00:00') {
-                    $reservationStart = $r['reserve_time'] ?? '';
-                }
-                $reservationEnd = $r['end_time'] ?? '';
-                if ($reservationEnd === '00:00:00') {
-                    $reservationEnd = '—';
-                }
-                ?>
+        <div class="table-responsive">
+            <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Current reservations for ' . $selectedMonthLabel, ENT_QUOTES, 'UTF-8'); ?>">
+            <thead>
                 <tr>
-                    <td><?php echo $r['id']; ?></td>
-                    <td><?php echo htmlspecialchars($r['username']); ?></td>
-                    <td><?php echo htmlspecialchars($r['facility']); ?></td>
-
-                    <td><?php echo htmlspecialchars($r['reserve_date'] ?? ''); ?></td>
-                    <td><?php echo htmlspecialchars($reservationStart); ?></td>
-                    <td><?php echo htmlspecialchars($reservationEnd); ?></td>
-                    <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
-                    <td>
-                        <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
-                            <?php echo ucfirst($r['status']); ?>
-                        </span>
-                    </td>
-                    <td>
-                        <?php
-                        if (!empty($r['qr_code_path'])) {
-                            echo '<a href="../view_res.php?id=' . (int)$r['id'] . '" target="_blank" rel="noopener">View QR</a>';
-                        } else {
-                            echo 'N/A';
-                        }
-                        ?>
-                    </td>
-                    <td>
-                        <?php if (in_array($r['status'], ['pending', 'confirmed'], true)): ?>
-                            <?php
-                            // Auto-handle reservations created by the admin account (admin-as-user)
-                            if (
-                                ($_SERVER['HTTP_X_ADMIN_LIVE_REFRESH'] ?? '') !== 'true' &&
-                                $r['status'] === 'pending' &&
-                                isset($_SESSION['role']) && $_SESSION['role'] === 'admin' &&
-                                isset($r['user_id']) && (int)$r['user_id'] === (int)$_SESSION['user_id']
-                            ) {
-                                $stmt = $pdo->prepare("UPDATE reservations SET status = 'confirmed' WHERE id = ? AND status = 'pending'");
-                                $stmt->execute([(int)$r['id']]);
-                                $r['status'] = 'confirmed';
-                                echo '<span class="badge bg-success">Confirmed</span>';
-                                ?>
-                                <form method="POST" class="d-inline">
-                                    <input type="hidden" name="res_id" value="<?php echo (int)$r['id']; ?>">
-                                    <button type="submit" name="cancel" class="btn btn-warning btn-sm" data-confirm="Cancel this reservation?">Cancel</button>
-                                </form>
-                                <?php
-                            } else {
-                            ?>
-                                <form method="POST" class="d-inline">
-                                    <input type="hidden" name="res_id" value="<?php echo $r['id']; ?>">
-                            <?php if ($r['status'] === 'pending'): ?>
-                                <button type="submit" name="confirm" class="btn btn-success btn-sm" <?php echo !$isWorkingHours ? 'disabled title="Only available 8:00 AM - 5:00 PM (Manila time)"' : ''; ?>>Confirm</button>
-                            <?php endif; ?>
-                                    <button type="submit" name="cancel" class="btn btn-warning btn-sm" data-confirm="Cancel this reservation?">Cancel</button>
-                                </form>
-                            <?php } ?>
-                        <?php else: ?>
-                            <span class="text-muted">Handled</span>
-                        <?php endif; ?>
-                    </td>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Facility</th>
+                    <th>Day</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    <th>QR</th>
+                    <th>Actions</th>
                 </tr>
-                <?php endforeach; ?>
-                        </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
+            </thead>
+            <tbody>
+            <?php foreach ($selectedMonthReservations as $r): ?>
+            <?php
+            $reservationStart = $r['start_time'] ?? '';
+            if ($reservationStart === '' || $reservationStart === '00:00:00') {
+                $reservationStart = $r['reserve_time'] ?? '';
+            }
+            $reservationEnd = $r['end_time'] ?? '';
+            if ($reservationEnd === '00:00:00') {
+                $reservationEnd = '—';
+            }
+            ?>
+            <tr>
+                <td><?php echo $r['id']; ?></td>
+                <td><?php echo htmlspecialchars($r['username']); ?></td>
+                <td><?php echo htmlspecialchars($r['facility']); ?></td>
+
+                <td><?php echo htmlspecialchars($r['reserve_date'] ?? ''); ?></td>
+                <td><?php echo htmlspecialchars($reservationStart); ?></td>
+                <td><?php echo htmlspecialchars($reservationEnd); ?></td>
+                <td><?php echo htmlspecialchars($r['reason'] ?? ''); ?></td>
+                <td>
+                    <span class="badge bg-<?php echo $r['status'] === 'confirmed' ? 'success' : ($r['status'] === 'cancelled' ? 'danger' : ($r['status'] === 'completed' ? 'primary' : ($r['status'] === 'unused' ? 'secondary' : 'warning'))); ?>">
+                        <?php echo ucfirst($r['status']); ?>
+                    </span>
+                </td>
+                <td>
+                    <?php
+                    if (!empty($r['qr_code_path'])) {
+                        echo '<a href="../view_res.php?id=' . (int)$r['id'] . '" target="_blank" rel="noopener">View QR</a>';
+                    } else {
+                        echo 'N/A';
+                    }
+                    ?>
+                </td>
+                <td>
+                    <?php if (in_array($r['status'], ['pending', 'confirmed'], true)): ?>
+                        <?php
+                        // Auto-handle reservations created by the admin account (admin-as-user)
+                        if (
+                            ($_SERVER['HTTP_X_ADMIN_LIVE_REFRESH'] ?? '') !== 'true' &&
+                            $r['status'] === 'pending' &&
+                            isset($_SESSION['role']) && $_SESSION['role'] === 'admin' &&
+                            isset($r['user_id']) && (int)$r['user_id'] === (int)$_SESSION['user_id']
+                        ) {
+                            $stmt = $pdo->prepare("UPDATE reservations SET status = 'confirmed' WHERE id = ? AND status = 'pending'");
+                            $stmt->execute([(int)$r['id']]);
+                            $r['status'] = 'confirmed';
+                            echo '<span class="badge bg-success">Confirmed</span>';
+                            ?>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="res_id" value="<?php echo (int)$r['id']; ?>">
+                                <button type="submit" name="cancel" class="btn btn-warning btn-sm" data-confirm="Cancel this reservation?">Cancel</button>
+                            </form>
+                            <?php
+                        } else {
+                        ?>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="res_id" value="<?php echo $r['id']; ?>">
+                        <?php if ($r['status'] === 'pending'): ?>
+                            <button type="submit" name="confirm" class="btn btn-success btn-sm" <?php echo !$isWorkingHours ? 'disabled title="Only available 8:00 AM - 5:00 PM (Manila time)"' : ''; ?>>Confirm</button>
+                        <?php endif; ?>
+                                <button type="submit" name="cancel" class="btn btn-warning btn-sm" data-confirm="Cancel this reservation?">Cancel</button>
+                            </form>
+                        <?php } ?>
+                    <?php else: ?>
+                        <span class="text-muted">Handled</span>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <?php endforeach; ?>
+            </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+    </div>
+    </section>
         <?php endforeach; ?>
     <?php endif; ?>
     </div>
