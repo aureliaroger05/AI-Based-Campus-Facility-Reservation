@@ -238,7 +238,7 @@ header('Content-Disposition: attachment; filename="ACLC_Usage_Forecast_Report_' 
   <li>Average usage is calculated per weekday (Monday through Sunday) to capture weekly patterns.</li>
   <li>Median usage is used as the baseline to resist outlier spikes; weekday averages are blended with the median (30/70 weight).</li>
   <li>Projections are capped at the historical median to keep estimates conservative and realistic.</li>
-  <li>Facilities require at least 7 days of history in the last 30 days to generate a forecast.</li>
+  <li>Facilities require at least 1 day of history in the last 30 days to generate a forecast.</li>
   <li>Forecasts project 90 days forward from the current date (<?php echo $startDate->format('F j, Y'); ?>).</li>
   <li>Monthly totals aggregate daily projections by calendar month.</li>
   <li>Peak usage days are identified per facility per month for capacity planning.</li>
