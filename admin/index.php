@@ -117,14 +117,41 @@ foreach (getFacilities() as $facility) {
     $facilityNames[(int)$facility['id']] = (string)$facility['name'];
 }
 $dashboardForecastRows = [];
+$dashboardForecastChartLabels = [];
+$dashboardForecastChartData = [];
+$dashboardForecastChartColors = [
+    '#6865e8',
+    '#06c270',
+    '#f59e0b',
+    '#ef4444',
+    '#8b5cf6',
+    '#ec4899',
+    '#14b8a6',
+    '#f97316',
+];
+$colorIndex = 0;
 foreach ($dashboardForecasts as $fid => $fcast) {
     if (empty($fcast)) continue;
+    $facilityName = $facilityNames[(int)$fid] ?? 'Facility #' . (int)$fid;
     $dashboardForecastRows[] = [
-        'facility' => $facilityNames[(int)$fid] ?? 'Facility #' . (int)$fid,
+        'facility' => $facilityName,
         'days' => count($fcast),
         'total' => array_sum(array_column($fcast, 'predicted_usage')),
         'peak' => max(array_column($fcast, 'predicted_usage')),
     ];
+    // Aggregate forecast data by month for chart (next 3 months)
+    $monthlyForecast = [];
+    foreach ($fcast as $day) {
+        $monthKey = date('Y-m', strtotime($day['date']));
+        $monthLabel = date('M', strtotime($day['date']));
+        if (!isset($monthlyForecast[$monthKey])) {
+            $monthlyForecast[$monthKey] = ['label' => $monthLabel, 'total' => 0];
+        }
+        $monthlyForecast[$monthKey]['total'] += $day['predicted_usage'];
+    }
+    $dashboardForecastChartLabels[] = array_column($monthlyForecast, 'label');
+    $dashboardForecastChartData[] = array_column($monthlyForecast, 'total');
+    $colorIndex++;
 }
 ?>
 
@@ -375,34 +402,18 @@ $statusClass = [
             </div>
             <a class="admin-insights-link" href="ai-forecast.php">View full forecast <i class="bi bi-arrow-up-right"></i></a>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
             <?php if (empty($dashboardForecastRows)): ?>
-                <p class="text-muted text-center py-3 mb-0">No forecasts available yet.</p>
+                <div class="admin-reservation-chart-wrap">
+                    <p class="text-muted text-center py-3 mb-0">No forecasts available yet.</p>
+                </div>
             <?php else: ?>
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle admin-data-table" data-admin-search-table data-pagination-page-size="10" data-pagination-label="Forecast">
-                        <thead>
-                            <tr>
-                                <th>Facility</th>
-                                <th>Forecast days</th>
-                                <th>Total projected</th>
-                                <th>Peak day</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($dashboardForecastRows as $row): ?>
-                                <tr>
-                                    <td><?php echo htmlspecialchars($row['facility'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                    <td><?php echo (int)$row['days']; ?></td>
-                                    <td><?php echo (int)$row['total']; ?></td>
-                                    <td><?php echo (int)$row['peak']; ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                <div class="admin-reservation-chart-wrap">
+                    <canvas id="adminForecastChart" aria-label="Forecasted bookings by facility" role="img"></canvas>
                 </div>
             <?php endif; ?>
         </div>
+    </section>
 
     <div class="row g-4 mt-1 admin-management-row">
         <div class="col-xl-6">
@@ -581,9 +592,80 @@ $statusClass = [
         window.initializeAdminReservationChart();
     });
 
+    document.addEventListener('DOMContentLoaded', function () {
+        window.initializeAdminForecastChart = function () {
+            const chartCanvas = document.getElementById('adminForecastChart');
+            if (!chartCanvas || !window.Chart) return;
+            const existingChart = Chart.getChart(chartCanvas);
+            if (existingChart) existingChart.destroy();
+            const isDarkTheme = document.documentElement.dataset.adminTheme === 'dark';
+            const chartTickColor = isDarkTheme ? '#c1ccda' : '#788397';
+            const chartGridColor = isDarkTheme
+                ? 'rgba(170, 184, 204, 0.2)'
+                : 'rgba(120, 131, 151, 0.14)';
+
+            // Prepare datasets for each facility
+            const chartLabels = <?php echo json_encode($dashboardForecastChartLabels[0] ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+            const chartData = <?php echo json_encode($dashboardForecastChartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+            const colors = <?php echo json_encode($dashboardForecastChartColors, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+            const facilityNames = <?php echo json_encode(array_column($dashboardForecastRows, 'facility'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+
+            const datasets = chartData.map((data, index) => ({
+                label: facilityNames[index] || 'Facility ' + (index + 1),
+                data: data,
+                backgroundColor: colors[index % colors.length],
+                borderColor: colors[index % colors.length],
+                borderWidth: 1,
+                borderRadius: 4,
+            }));
+
+            new Chart(chartCanvas, {
+                type: 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: datasets
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                color: chartTickColor,
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded',
+                                padding: 16,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: { intersect: false, mode: 'index' }
+                    },
+                    scales: {
+                        x: {
+                            stacked: false,
+                            grid: { display: false },
+                            ticks: { color: chartTickColor }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            stacked: false,
+                            ticks: { precision: 0, color: chartTickColor },
+                            grid: { color: chartGridColor, borderDash: [4, 4] }
+                        }
+                    }
+                }
+            });
+        };
+        window.initializeAdminForecastChart();
+    });
+
     document.addEventListener('admin:view-loaded', function (event) {
         if (event.detail && event.detail.view === 'dashboard' && window.initializeAdminReservationChart) {
             window.initializeAdminReservationChart();
+        }
+        if (event.detail && event.detail.view === 'dashboard' && window.initializeAdminForecastChart) {
+            window.initializeAdminForecastChart();
         }
     });
 </script>
