@@ -4733,6 +4733,112 @@ body.admin-dashboard-page:not(.calendar-page) .admin-dashboard-main {
     color: #403da8;
 }
 
+.admin-notification-section {
+    margin-top: 0.5rem;
+}
+
+.admin-notification-section:first-child {
+    margin-top: 0;
+}
+
+.admin-notification-section-title {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8490a2;
+    padding: 0.15rem 0.15rem 0.35rem;
+    border-bottom: 1px solid #edf0f5;
+    margin-bottom: 0.25rem;
+}
+
+.admin-notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.admin-notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.7rem 0.15rem;
+    border-radius: 0.6rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.admin-notification-item:hover {
+    background: #f5fafe;
+    text-decoration: none;
+}
+
+.admin-notification-item.is-pending .admin-notification-item-icon { background: #fff4e6; color: #d97706; }
+.admin-notification-item.is-confirmed .admin-notification-item-icon { background: #e6f7ef; color: #059669; }
+.admin-notification-item.is-completed .admin-notification-item-icon { background: #eef2ff; color: #4f46e5; }
+.admin-notification-item.is-cancelled .admin-notification-item-icon { background: #fef2f2; color: #dc2626; }
+.admin-notification-item.is-unused .admin-notification-item-icon { background: #f3f4f6; color: #6b7280; }
+
+.admin-notification-item-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    border-radius: 0.6rem;
+    font-size: 0.85rem;
+}
+
+.admin-notification-item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.admin-notification-item-body strong {
+    color: #354057;
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+.admin-notification-item-body span {
+    color: #79859a;
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.admin-notification-item-body small {
+    color: #a0aab8;
+    font-size: 0.62rem;
+}
+
+.admin-notification-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.15rem 0.1rem;
+    border-top: 1px solid #edf0f5;
+    color: #5a58c8;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 0.25rem;
+}
+
+.admin-notification-footer:hover {
+    color: #403da8;
+}
+
+.admin-notification-empty {
+    padding: 1.5rem 0.5rem;
+    text-align: center;
+    color: #8490a2;
+    font-size: 0.75rem;
+}
+
 html[data-admin-theme="dark"] body.admin-dashboard-page {
     --bs-body-bg: #111827;
     --bs-body-color: #e5eaf2;
@@ -4826,6 +4932,50 @@ html[data-admin-theme="dark"] .admin-notification-panel > a {
 
 html[data-admin-theme="dark"] .admin-notification-panel > a:hover {
     color: #e0dfff;
+}
+
+html[data-admin-theme="dark"] .admin-notification-section-title {
+    color: #7a8aa3;
+    border-color: #303b4e;
+}
+
+html[data-admin-theme="dark"] .admin-notification-item {
+    color: inherit;
+}
+
+html[data-admin-theme="dark"] .admin-notification-item:hover {
+    background: #202c40;
+}
+
+html[data-admin-theme="dark"] .admin-notification-item-body strong {
+    color: #e5eaf2;
+}
+
+html[data-admin-theme="dark"] .admin-notification-item-body span {
+    color: #9aa8bb;
+}
+
+html[data-admin-theme="dark"] .admin-notification-item-body small {
+    color: #7a8aa3;
+}
+
+html[data-admin-theme="dark"] .admin-notification-item.is-pending .admin-notification-item-icon { background: #3a2f0f; color: #fbbf24; }
+html[data-admin-theme="dark"] .admin-notification-item.is-confirmed .admin-notification-item-icon { background: #0f3a2a; color: #6ee7b7; }
+html[data-admin-theme="dark"] .admin-notification-item.is-completed .admin-notification-item-icon { background: #2a2a4b; color: #a5b4fc; }
+html[data-admin-theme="dark"] .admin-notification-item.is-cancelled .admin-notification-item-icon { background: #3a1f1f; color: #fca5a5; }
+html[data-admin-theme="dark"] .admin-notification-item.is-unused .admin-notification-item-icon { background: #2a2a2a; color: #9ca3af; }
+
+html[data-admin-theme="dark"] .admin-notification-footer {
+    border-color: #303b4e;
+    color: #c5c3ff;
+}
+
+html[data-admin-theme="dark"] .admin-notification-footer:hover {
+    color: #e0dfff;
+}
+
+html[data-admin-theme="dark"] .admin-notification-empty {
+    color: #7a8aa3;
 }
 
 html[data-admin-theme="dark"] .admin-dashboard-search,

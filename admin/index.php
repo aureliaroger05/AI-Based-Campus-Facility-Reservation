@@ -62,6 +62,24 @@ $facilities = $pdo->query("SELECT * FROM facilities ORDER BY id DESC")->fetchAll
 $reservations = $pdo->query("SELECT COUNT(*) as total FROM reservations")->fetch();
 $pendingReservations = $pdo->query("SELECT COUNT(*) AS total FROM reservations WHERE status = 'pending'")->fetch();
 
+// Fetch user notifications for admin topbar
+require_once '../notifications.php';
+$userNotificationFeed = ['count' => 0, 'items' => []];
+try {
+    $userNotificationFeed = getUserNotifications((int)($_SESSION['user_id'] ?? 0));
+} catch (Throwable $exception) {
+    error_log('Could not fetch user notifications for admin topbar: ' . $exception->getMessage());
+}
+$userNotificationItems = is_array($userNotificationFeed['items'] ?? null) ? $userNotificationFeed['items'] : [];
+$userNotificationCount = (int)($userNotificationFeed['count'] ?? 0);
+$notificationIcons = [
+    'pending' => 'bi-hourglass-split',
+    'confirmed' => 'bi-check2-circle',
+    'completed' => 'bi-patch-check',
+    'cancelled' => 'bi-x-circle',
+    'unused' => 'bi-dash-circle',
+];
+
 $chartMonthStart = new DateTimeImmutable('first day of this month');
 $chartStart = $chartMonthStart->modify('-5 months');
 $chartEnd = $chartMonthStart->modify('+1 month');
@@ -172,23 +190,59 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                     <i class="bi bi-moon-stars" aria-hidden="true"></i>
                 </button>
                 <div class="admin-notifications">
-                    <button class="admin-topbar-icon-button admin-notification-toggle" type="button" data-admin-notifications-toggle data-pending-count="<?php echo (int)$pendingReservations['total']; ?>" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationPanel">
+                    <button class="admin-topbar-icon-button admin-notification-toggle" type="button" data-admin-notifications-toggle data-pending-count="<?php echo (int)$pendingReservations['total']; ?>" data-user-count="<?php echo $userNotificationCount; ?>" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationPanel">
                         <i class="bi bi-bell" aria-hidden="true"></i>
-                        <span class="admin-notification-badge" data-admin-notification-badge<?php echo (int)$pendingReservations['total'] > 0 ? '' : ' hidden'; ?>><?php echo (int)$pendingReservations['total'] > 99 ? '99+' : (int)$pendingReservations['total']; ?></span>
+                        <span class="admin-notification-badge" data-admin-notification-badge<?php echo ((int)$pendingReservations['total'] + $userNotificationCount) > 0 ? '' : ' hidden'; ?>><?php echo ((int)$pendingReservations['total'] + $userNotificationCount) > 99 ? '99+' : ((int)$pendingReservations['total'] + $userNotificationCount); ?></span>
                     </button>
                     <section class="admin-notification-panel" id="adminNotificationPanel" aria-label="Notifications" hidden>
                         <div class="admin-notification-panel-heading">
                             <strong>Notifications</strong>
-                            <span>Live updates</span>
+                            <span>
+                                <?php 
+                                $totalCount = (int)$pendingReservations['total'] + $userNotificationCount;
+                                echo $totalCount === 0 ? 'All caught up' : $totalCount . ($totalCount === 1 ? ' needs' : ' need') . ' attention';
+                                ?>
+                            </span>
                         </div>
-                        <div class="admin-notification-item" aria-live="polite">
-                            <span class="admin-notification-item-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>
-                            <div>
-                                <strong>Reservation requests</strong>
-                                <p data-admin-notification-message><?php echo (int)$pendingReservations['total'] > 0 ? (int)$pendingReservations['total'] . ' reservation' . ((int)$pendingReservations['total'] === 1 ? '' : 's') . ' waiting for review.' : 'You are all caught up.'; ?></p>
+                        
+                        <?php if ((int)$pendingReservations['total'] > 0): ?>
+                        <div class="admin-notification-section">
+                            <div class="admin-notification-section-title">Admin</div>
+                            <div class="admin-notification-item" aria-live="polite">
+                                <span class="admin-notification-item-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>
+                                <div>
+                                    <strong>Reservation requests</strong>
+                                    <p data-admin-notification-message><?php echo (int)$pendingReservations['total'] . ' reservation' . ((int)$pendingReservations['total'] === 1 ? '' : 's') . ' waiting for review.'; ?></p>
+                                </div>
                             </div>
+                            <a href="reservations.php" data-admin-shell-view="reservations">Review reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                         </div>
-                        <a href="reservations.php" data-admin-shell-view="reservations">Review reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        <?php endif; ?>
+
+                        <?php if (!empty($userNotificationItems)): ?>
+                        <div class="admin-notification-section">
+                            <div class="admin-notification-section-title">Your Updates</div>
+                            <div class="admin-notification-list">
+                                <?php foreach ($userNotificationItems as $notification): ?>
+                                <a class="admin-notification-item is-<?php echo htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?>" href="<?php echo htmlspecialchars($notification['href'], ENT_QUOTES, 'UTF-8'); ?>">
+                                    <span class="admin-notification-item-icon" aria-hidden="true">
+                                        <i class="bi <?php echo htmlspecialchars($notificationIcons[$notification['status']] ?? 'bi-info-circle', ENT_QUOTES, 'UTF-8'); ?>"></i>
+                                    </span>
+                                    <div class="admin-notification-item-body">
+                                        <strong><?php echo htmlspecialchars($notification['title'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                                        <span><?php echo htmlspecialchars($notification['message'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <small><?php echo htmlspecialchars($notification['meta'], ENT_QUOTES, 'UTF-8'); ?></small>
+                                    </div>
+                                </a>
+                                <?php endforeach; ?>
+                            </div>
+                            <a class="admin-notification-footer" href="../profile.php">View my reservations<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                        </div>
+                        <?php endif; ?>
+
+                        <?php if ((int)$pendingReservations['total'] === 0 && empty($userNotificationItems)): ?>
+                        <div class="admin-notification-empty">No new updates.</div>
+                        <?php endif; ?>
                     </section>
                 </div>
             </div>

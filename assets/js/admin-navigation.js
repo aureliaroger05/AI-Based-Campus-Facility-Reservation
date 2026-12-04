@@ -71,27 +71,32 @@
         themeToggle.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
     }
 
-    function updateNotificationCount(count) {
-        if (!Number.isSafeInteger(count) || count < 0) {
+    function updateNotificationCount(adminCount) {
+        if (!Number.isSafeInteger(adminCount) || adminCount < 0) {
             throw new Error('Live updates returned an invalid pending-reservation count.');
         }
 
         if (!notificationToggle) return;
         const badge = notificationToggle.querySelector('[data-admin-notification-badge]');
         const message = notificationPanel && notificationPanel.querySelector('[data-admin-notification-message]');
-        const label = count === 1 ? 'pending reservation' : 'pending reservations';
+        
+        // Get user notification count from data attribute (set on page load)
+        const userCount = Number(notificationToggle.dataset.userCount || 0);
+        const totalCount = adminCount + userCount;
+        
+        const label = adminCount === 1 ? 'pending reservation' : 'pending reservations';
 
         notificationToggle.setAttribute(
             'aria-label',
-            count > 0 ? 'Notifications, ' + count + ' ' + label : 'Notifications, no pending reservations'
+            totalCount > 0 ? 'Notifications, ' + totalCount + ' need attention' : 'Notifications, no updates'
         );
         if (badge) {
-            badge.textContent = count > 99 ? '99+' : String(count);
-            badge.hidden = count === 0;
+            badge.textContent = totalCount > 99 ? '99+' : String(totalCount);
+            badge.hidden = totalCount === 0;
         }
         if (message) {
-            message.textContent = count > 0
-                ? count + ' reservation' + (count === 1 ? '' : 's') + ' waiting for review.'
+            message.textContent = adminCount > 0
+                ? adminCount + ' reservation' + (adminCount === 1 ? '' : 's') + ' waiting for review.'
                 : 'You are all caught up.';
         }
     }
