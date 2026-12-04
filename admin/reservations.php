@@ -127,7 +127,7 @@ if (isset($_GET['partial'])) {
         echo '<p class="text-muted text-center py-3 mb-0">No reservations for the selected month.</p>';
         exit;
     }
-    echo '<div class="table-responsive"><table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="Current reservations for ' . htmlspecialchars($selectedMonthLabel, ENT_QUOTES, 'UTF-8') . '"><thead><tr><th>ID</th><th>User</th><th>Facility</th><th>Day</th><th>Start Time</th><th>End Time</th><th>Purpose</th><th>Status</th><th>QR</th><th>Actions</th></tr></thead><tbody>';
+    echo '<section class="card reservation-month-group"><div class="card-header forecast-report-month-heading"><h4>' . htmlspecialchars($selectedMonthLabel, ENT_QUOTES, 'UTF-8') . '</h4><span>' . count($selectedMonthReservations) . ' reservation' . (count($selectedMonthReservations) === 1 ? '' : 's') . '</span></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="Current reservations for ' . htmlspecialchars($selectedMonthLabel, ENT_QUOTES, 'UTF-8') . '"><thead><tr><th>ID</th><th>User</th><th>Facility</th><th>Day</th><th>Start Time</th><th>End Time</th><th>Purpose</th><th>Status</th><th>QR</th><th>Actions</th></tr></thead><tbody>';
     foreach ($selectedMonthReservations as $r) {
         $reservationStart = $r['start_time'] ?? '';
         if ($reservationStart === '' || $reservationStart === '00:00:00') $reservationStart = $r['reserve_time'] ?? '';
@@ -158,7 +158,7 @@ if (isset($_GET['partial'])) {
         echo '</td>';
         echo '</tr>';
     }
-    echo '</tbody></table></div>';
+    echo '</tbody></table></div></div></section>';
     exit;
 }
 ?>
@@ -210,24 +210,31 @@ if (isset($_GET['partial'])) {
     <?php elseif (empty($selectedMonthReservations)): ?>
         <p class="text-muted text-center py-3 mb-0">No reservations for the selected month.</p>
     <?php else: ?>
-        <div class="table-responsive">
-            <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Current reservations for ' . $selectedMonthLabel, ENT_QUOTES, 'UTF-8'); ?>">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>User</th>
-                    <th>Facility</th>
-                    <th>Day</th>
-                    <th>Start Time</th>
-                    <th>End Time</th>
-                    <th>Purpose</th>
-                    <th>Status</th>
-                    <th>QR</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($selectedMonthReservations as $r): ?>
+        <?php $monthLabel = $selectedMonthLabel; $monthReservations = $selectedMonthReservations; ?>
+        <section class="card reservation-month-group">
+            <div class="card-header forecast-report-month-heading">
+                <h4><?php echo htmlspecialchars($monthLabel, ENT_QUOTES, 'UTF-8'); ?></h4>
+                <span><?php echo count($monthReservations); ?> reservation<?php echo count($monthReservations) === 1 ? '' : 's'; ?></span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped admin-data-table reservations-data-table" data-pagination-page-size="10" data-pagination-label="<?php echo htmlspecialchars('Current reservations for ' . $monthLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Facility</th>
+                            <th>Day</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>QR</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            <?php foreach ($monthReservations as $r): ?>
             <?php
             $reservationStart = $r['start_time'] ?? '';
             if ($reservationStart === '' || $reservationStart === '00:00:00') {
@@ -297,9 +304,11 @@ if (isset($_GET['partial'])) {
                 </td>
             </tr>
             <?php endforeach; ?>
-            </tbody>
-            </table>
-        </div>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     <?php endif; ?>
     </div>
     </section>
