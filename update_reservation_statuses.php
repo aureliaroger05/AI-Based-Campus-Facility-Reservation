@@ -37,17 +37,4 @@ $stmt2->execute([$today, $today, $today, $currentTime]);
 $unusedCount = $stmt2->rowCount();
 echo "Updated $unusedCount reservations from 'confirmed' to 'unused'\n";
 
-// 3. Also handle "completed" status - if end time passed and still completed, keep as used
-$stmt3 = $pdo->prepare("
-    UPDATE reservations 
-    SET status = 'used', usage_confirmed = 1
-    WHERE status = 'completed' 
-    AND reserve_date <= ?
-    AND (end_time IS NOT NULL AND end_time != '00:00:00')
-    AND (reserve_date < ? OR (reserve_date = ? AND end_time <= ?))
-");
-$stmt3->execute([$today, $today, $today, $currentTime]);
-$completedCount = $stmt3->rowCount();
-echo "Updated $completedCount reservations from 'completed' to 'used'\n";
-
 echo "Done.\n";
