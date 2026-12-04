@@ -15,6 +15,12 @@ function getForecast($facility_id, $days_ahead = 90) {
 
     if (empty($data)) return [];
 
+    // Require minimum historical data for reliable forecast
+    // With fewer than 7 days of data, the forecast is highly unreliable
+    if (count($data) < 7) {
+        return [];
+    }
+
     $total_count = array_sum(array_column($data, 'count'));
     $days_count = count($data);
     $avg_usage = $days_count > 0 ? $total_count / $days_count : 0;
