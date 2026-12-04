@@ -1670,6 +1670,60 @@ canvas {
     height: clamp(260px, 42vh, 420px);
 }
 
+.forecast-table-wrap {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--site-line);
+    border-radius: 0.6rem;
+    background: #fff;
+}
+
+.forecast-daily-table {
+    margin: 0;
+    width: 100%;
+}
+
+.forecast-daily-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8fafc;
+}
+
+.forecast-daily-table th {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--site-muted);
+    border-bottom: 1px solid var(--site-line);
+    white-space: nowrap;
+}
+
+.forecast-daily-table td {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.82rem;
+    color: var(--site-ink);
+    border-bottom: 1px solid var(--site-line);
+    vertical-align: middle;
+}
+
+.forecast-daily-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.forecast-daily-table tbody tr:hover td {
+    background: rgba(23, 105, 170, 0.04);
+}
+
+.forecast-daily-table td:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--site-blue);
+}
+
 .forecast-empty-state {
     display: flex;
     min-height: 300px;
@@ -5328,6 +5382,33 @@ html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-chart-label 
 html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-card-kicker,
 html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-chart-label span:last-child {
     color: #b7c3d4;
+}
+
+html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-table-wrap {
+    border-color: #303b4e;
+    background: #1a2538;
+}
+
+html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-daily-table thead {
+    background: #202c40;
+}
+
+html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-daily-table th {
+    border-bottom-color: #303b4e;
+    color: #b7c3d4;
+}
+
+html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-daily-table td {
+    border-bottom-color: #303b4e;
+    color: #e5eaf2;
+}
+
+html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-daily-table tbody tr:hover td {
+    background: rgba(145, 191, 255, 0.08);
+}
+
+html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-daily-table td:last-child {
+    color: #9dcaff;
 }
 
 html[data-admin-theme="dark"] .admin-dashboard-shell main .forecast-range-badge {

@@ -598,6 +598,27 @@ $reportJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
                                         </span>
                                     </div>
 
+                                    <div class="forecast-table-wrap mt-3">
+                                        <table class="table table-sm forecast-daily-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Day</th>
+                                                    <th>Projected Usage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($fcast as $point): ?>
+                                                <tr>
+                                                    <td><?php echo htmlspecialchars(date('M j, Y', strtotime($point['date'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                                                    <td><?php echo htmlspecialchars(date('l', strtotime($point['date'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                                                    <td><?php echo (int)max(0, $point['predicted_usage']); ?></td>
+                                                </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
                                 </div>
                             </section>
                         </div>
