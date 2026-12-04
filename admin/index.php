@@ -207,7 +207,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
         </div>
 
     <div class="row g-3 admin-stat-row">
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-xl-3" data-admin-search-item>
             <div class="card admin-stat-card admin-stat-users">
                 <div class="card-body">
                     <span class="admin-stat-icon"><i class="bi bi-people-fill"></i></span>
@@ -216,7 +216,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                 </div>
             </div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-xl-3" data-admin-search-item>
             <div class="card admin-stat-card admin-stat-facilities">
                 <div class="card-body">
                     <span class="admin-stat-icon"><i class="bi bi-building"></i></span>
@@ -225,7 +225,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                 </div>
             </div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-xl-3" data-admin-search-item>
             <div class="card admin-stat-card admin-stat-reservations">
                 <div class="card-body">
                     <span class="admin-stat-icon"><i class="bi bi-calendar2-check"></i></span>
@@ -235,7 +235,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
                 </div>
             </div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-xl-3" data-admin-search-item>
             <div class="card admin-stat-card admin-stat-pending">
                 <div class="card-body">
                     <span class="admin-stat-icon"><i class="bi bi-hourglass-split"></i></span>
@@ -249,7 +249,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
 
     <div class="row g-4 mt-1 admin-insights-row">
         <div class="col-xl-8">
-            <section class="card admin-insights-card h-100">
+            <section class="card admin-insights-card h-100" data-admin-search-item>
                 <div class="card-header admin-insights-heading">
                     <div>
                         <h3 class="h6 mb-1">Reservation activity</h3>
@@ -265,7 +265,7 @@ foreach ($dashboardForecasts as $fid => $fcast) {
             </section>
         </div>
         <div class="col-xl-4">
-            <section class="card admin-insights-card h-100">
+            <section class="card admin-insights-card h-100" data-admin-search-item>
                 <div class="card-header admin-insights-heading">
                     <div>
                         <h3 class="h6 mb-1">Recent reservations</h3>
@@ -311,7 +311,7 @@ $statusClass = [
         </div>
     </div>
 
-    <section class="card admin-insights-card mt-4">
+    <section class="card admin-insights-card mt-4" data-admin-search-item>
         <div class="card-header admin-insights-heading">
             <div>
                 <h3 class="h6 mb-1">Usage forecast (90 days)</h3>
@@ -324,7 +324,7 @@ $statusClass = [
                 <p class="text-muted text-center py-3 mb-0">No forecasts available yet.</p>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-striped align-middle mb-0 admin-data-table">
+                    <table class="table table-striped align-middle mb-0 admin-data-table" data-admin-search-table data-pagination-page-size="10" data-pagination-label="Forecast">
                         <thead>
                             <tr>
                                 <th>Facility</th>
