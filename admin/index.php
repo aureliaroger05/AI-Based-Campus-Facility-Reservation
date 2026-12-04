@@ -304,7 +304,7 @@ $statusClass = [
                     <?php endif; ?>
                 </div>
                 <div class="card-footer bg-transparent border-top-0 d-flex flex-wrap gap-2 py-3">
-                    <a href="class_schedules.php" class="btn btn-outline-primary"><i class="bi bi-upload me-2"></i>Import schedule</a>
+                    <a href="class_schedules.php" class="btn btn-outline-primary"><i class="bi bi-box-arrow-in-down me-2"></i>Import schedule</a>
                     <a href="add_facility.php" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Add facility</a>
                 </div>
             </section>

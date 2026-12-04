@@ -161,7 +161,7 @@ require '../header.php';
 
         <section class="card admin-view-card mb-4">
             <div class="card-header admin-section-heading">
-                <span><i class="bi bi-upload me-2"></i>Import a schedule</span>
+                <span><i class="bi bi-box-arrow-in-down me-2"></i>Import a schedule</span>
             </div>
             <div class="card-body">
                 <p>
@@ -198,7 +198,7 @@ require '../header.php';
                         </label>
                     </div>
                     <button class="btn btn-primary" type="submit">
-                        <i class="bi bi-upload me-1"></i>Validate and Import
+                        <i class="bi bi-box-arrow-in-down me-1"></i>Validate and Import
                     </button>
                 </form>
                 <p class="small text-muted mt-3 mb-0">
