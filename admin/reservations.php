@@ -121,6 +121,14 @@ $selectedHistoryLabel = ($selectedHistoryMonth === '' || $selectedHistoryMonth =
     ? 'Date not set'
     : (new DateTimeImmutable($selectedHistoryMonth . '-01'))->format('F Y');
 $selectedHistoryReservations = $selectedHistoryMonth !== '' ? ($reservationHistoryByMonth[$selectedHistoryMonth] ?? []) : [];
+
+// Status filter for history
+$historyStatusFilter = isset($_GET['history_status']) ? (string)$_GET['history_status'] : 'all';
+if ($historyStatusFilter !== 'all') {
+    $selectedHistoryReservations = array_values(array_filter($selectedHistoryReservations, function ($r) use ($historyStatusFilter) {
+        return (string)($r['status'] ?? '') === $historyStatusFilter;
+    }));
+}
 ?>
 
 <main class="admin-reservations-main">
@@ -265,7 +273,7 @@ $selectedHistoryReservations = $selectedHistoryMonth !== '' ? ($reservationHisto
         <span><i class="bi bi-clock-history me-2"></i>Reservation history (past days)</span>
         <div class="d-flex align-items-center gap-2">
             <label class="small text-muted mb-0" for="historyMonthFilter">Month:</label>
-            <select id="historyMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?history_month=' + encodeURIComponent(this.value);">
+            <select id="historyMonthFilter" class="form-select form-select-sm" style="min-width: 10rem;" onchange="window.location.href='reservations.php?history_month=' + encodeURIComponent(this.value) + '&history_status=' + encodeURIComponent(document.getElementById('historyStatusFilter').value);">
                 <?php foreach ($historyMonths as $m): ?>
                     <?php $mLabel = $m === 'unknown' ? 'Date not set' : (new DateTimeImmutable($m . '-01'))->format('F Y'); ?>
                     <option value="<?php echo htmlspecialchars($m, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $m === $selectedHistoryMonth ? 'selected' : ''; ?>><?php echo htmlspecialchars($mLabel, ENT_QUOTES, 'UTF-8'); ?></option>
@@ -273,6 +281,12 @@ $selectedHistoryReservations = $selectedHistoryMonth !== '' ? ($reservationHisto
                 <?php if (empty($historyMonths)): ?>
                     <option value="">No history</option>
                 <?php endif; ?>
+            </select>
+            <label class="small text-muted mb-0" for="historyStatusFilter">Status:</label>
+            <select id="historyStatusFilter" class="form-select form-select-sm" style="min-width: 9rem;" onchange="window.location.href='reservations.php?history_month=' + encodeURIComponent(document.getElementById('historyMonthFilter').value) + '&history_status=' + encodeURIComponent(this.value);">
+                <?php foreach (['all' => 'All', 'pending' => 'Pending', 'confirmed' => 'Confirmed', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'unused' => 'Unused'] as $val => $label): ?>
+                    <option value="<?php echo $val; ?>" <?php echo $val === $historyStatusFilter ? 'selected' : ''; ?>><?php echo $label; ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
     </div>
