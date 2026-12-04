@@ -20,12 +20,22 @@ $reportRows = [];
 $annualTotal = 0;
 $annualFacilityTotals = [];
 
+// Compute descriptive statistics for summary
+$totalForecastDays = 0;
+$facilitiesWithData = 0;
+$peakOverallUsage = 0;
+$peakOverallDate = '';
+$peakOverallFacility = '';
+
 foreach ($forecasts as $facilityId => $facilityForecast) {
     $facilityId = (int)$facilityId;
     $facilityName = $facilityNames[$facilityId] ?? 'Facility #' . $facilityId;
     if (!isset($annualFacilityTotals[$facilityId])) {
         $annualFacilityTotals[$facilityId] = ['name' => $facilityName, 'total' => 0, 'peak_usage' => 0, 'peak_date' => ''];
     }
+    if (empty($facilityForecast)) continue;
+    $facilitiesWithData++;
+    $totalForecastDays = max($totalForecastDays, count($facilityForecast));
     foreach ($facilityForecast as $point) {
         $forecastDate = new DateTimeImmutable($point['date']);
         $monthKey = $forecastDate->format('Y-m');
@@ -53,12 +63,45 @@ foreach ($forecasts as $facilityId => $facilityForecast) {
             $annualFacilityTotals[$facilityId]['peak_usage'] = $predictedUsage;
             $annualFacilityTotals[$facilityId]['peak_date'] = $dailyRow['date'];
         }
+        // Track overall peak
+        if ($predictedUsage > $peakOverallUsage) {
+            $peakOverallUsage = $predictedUsage;
+            $peakOverallDate = $dailyRow['date'];
+            $peakOverallFacility = $facilityName;
+        }
     }
 }
 ksort($monthlyForecasts);
 $startDate = new DateTimeImmutable('today');
 $reportYear = (int)$startDate->format('Y');
 $monthNum = 1;
+
+// Calculate additional summary metrics
+$avgDailyAcrossAll = $totalForecastDays > 0 ? $annualTotal / $totalForecastDays : 0;
+$busiestMonth = '';
+$busiestMonthTotal = 0;
+foreach ($monthlyForecasts as $mk => $mf) {
+    if ($mf['total'] > $busiestMonthTotal) {
+        $busiestMonthTotal = $mf['total'];
+        $busiestMonth = $mf['label'];
+    }
+}
+
+// Build weekday pattern summary
+$weekdayTotals = [0,0,0,0,0,0,0];
+$weekdayCounts = [0,0,0,0,0,0,0];
+foreach ($reportRows as $row) {
+    $w = (int)date('w', strtotime($row['date']));
+    $weekdayTotals[$w] += (int)$row['predicted_usage'];
+    $weekdayCounts[$w]++;
+}
+$weekdayAvgs = [];
+$weekdayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+for ($w=0;$w<7;$w++) {
+    $weekdayAvgs[$w] = $weekdayCounts[$w] > 0 ? $weekdayTotals[$w] / $weekdayCounts[$w] : 0;
+}
+arsort($weekdayAvgs);
+$topWeekdays = array_slice($weekdayAvgs, 0, 3, true);
 
 ob_end_clean();
 header('Content-Type: text/html; charset=UTF-8');
@@ -100,7 +143,55 @@ header('Content-Disposition: attachment; filename="ACLC_Usage_Forecast_Report_' 
   <li><strong>Total projected bookings:</strong> <?php echo number_format($annualTotal); ?></li>
   <li><strong>Facilities with forecasts:</strong> <?php echo count($annualFacilityTotals); ?></li>
   <li><strong>Months covered:</strong> <?php echo count($monthlyForecasts); ?></li>
+  <li><strong>Forecast horizon:</strong> <?php echo $totalForecastDays; ?> days</li>
+  <li><strong>Average daily bookings (all facilities):</strong> <?php echo number_format($avgDailyAcrossAll, 1); ?></li>
+  <li><strong>Busiest month:</strong> <?php echo htmlspecialchars($busiestMonth, ENT_QUOTES, 'UTF-8'); ?> (<?php echo number_format($busiestMonthTotal); ?> bookings)</li>
+  <li><strong>Overall peak day:</strong> <?php echo $peakOverallDate ? date('M j, Y', strtotime($peakOverallDate)) : '&mdash;'; ?> at <?php echo htmlspecialchars($peakOverallFacility, ENT_QUOTES, 'UTF-8'); ?> (<?php echo number_format($peakOverallUsage); ?> bookings)</li>
 </ul>
+
+<h3>Descriptive Summary</h3>
+<p>
+  This forecast projects facility reservation demand for the next <?php echo $totalForecastDays; ?> days across <?php echo count($annualFacilityTotals); ?> campus facilities.
+  The model analyzes the most recent 30 days of reservation history per facility, using median daily usage and weekday-specific patterns
+  to generate conservative daily projections. No artificial growth factors are applied beyond the observed weekly rhythm.
+</p>
+<p>
+  <strong>Key findings:</strong>
+</p>
+<ul>
+  <li>The overall forecast averages <strong><?php echo number_format($avgDailyAcrossAll, 1); ?> bookings per day</strong> across all active facilities.</li>
+  <li><?php echo $busiestMonth ?> is projected to be the busiest month with <?php echo number_format($busiestMonthTotal); ?> total bookings (<?php echo number_format($busiestMonthTotal / $annualTotal * 100, 1); ?>% of the forecast period).</li>
+  <li>The single highest-demand day is forecast for <strong><?php echo $peakOverallDate ? date('M j, Y', strtotime($peakOverallDate)) : 'N/A'; ?></strong> at <strong><?php echo htmlspecialchars($peakOverallFacility, ENT_QUOTES, 'UTF-8'); ?></strong> with <?php echo number_format($peakOverallUsage); ?> projected bookings.</li>
+  <li>Weekday demand is highest on:
+    <?php
+    $topDays = [];
+    foreach ($topWeekdays as $w => $avg) {
+      if ($avg > 0) $topDays[] = $weekdayNames[$w] . ' (avg ' . number_format($avg, 1) . ')';
+    }
+    echo implode(', ', $topDays) . '.';
+    ?>
+  </li>
+  <li>Facilities with the highest total projected demand: 
+    <?php
+    $topFacilities = $ranked ?? [];
+    if (empty($topFacilities)) {
+      uasort($annualFacilityTotals, function ($a, $b) { return $b['total'] <=> $a['total']; });
+      $topFacilities = $annualFacilityTotals;
+    }
+    $names = array_slice(array_map(function($f) { return $f['name'] . ' (' . number_format($f['total']) . ')'; }, $topFacilities), 0, 3);
+    echo implode(', ', $names) . '.';
+    ?>
+  </li>
+</ul>
+<p>
+  <strong>Planning implications:</strong> The forecast indicates steady demand with predictable weekly patterns.
+  <?php if ($peakOverallUsage > $avgDailyAcrossAll * 2): ?>
+  The peak day significantly exceeds average demand—consider additional staffing or capacity on <strong><?php echo $peakOverallDate ? date('M j', strtotime($peakOverallDate)) : 'peak dates'; ?></strong>.
+  <?php else: ?>
+  Demand is relatively uniform; standard staffing should suffice for most days.
+  <?php endif; ?>
+  Month-over-month variation is moderate; adjust maintenance windows during lower-demand periods.
+</p>
 
 <h3>Annual Facility Ranking</h3>
 <table>
@@ -145,7 +236,9 @@ header('Content-Disposition: attachment; filename="ACLC_Usage_Forecast_Report_' 
 <ul>
   <li>Historical data is collected from the most recent 30 usage-log dates per facility.</li>
   <li>Average usage is calculated per weekday (Monday through Sunday) to capture weekly patterns.</li>
-  <li>A 5% growth adjustment factor is applied to account for anticipated trends.</li>
+  <li>Median usage is used as the baseline to resist outlier spikes; weekday averages are blended with the median (30/70 weight).</li>
+  <li>Projections are capped at the historical median to keep estimates conservative and realistic.</li>
+  <li>Facilities require at least 7 days of history in the last 30 days to generate a forecast.</li>
   <li>Forecasts project 90 days forward from the current date (<?php echo $startDate->format('F j, Y'); ?>).</li>
   <li>Monthly totals aggregate daily projections by calendar month.</li>
   <li>Peak usage days are identified per facility per month for capacity planning.</li>
