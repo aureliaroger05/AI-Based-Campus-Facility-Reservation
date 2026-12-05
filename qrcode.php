@@ -72,6 +72,15 @@ function generateReservationQR(int $reservationId, string $outputPath, string $c
     }
 
     $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+    if ($host === '') {
+        // Fallback for CLI/testing - try to detect LAN IP
+        $lanAddress = gethostbyname(gethostname());
+        if (filter_var($lanAddress, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && strpos($lanAddress, '127.') !== 0) {
+            $host = $lanAddress;
+        } else {
+            $host = 'localhost';
+        }
+    }
     if (
         strlen($host) > 255 ||
         !preg_match('/^(?<hostname>\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::(?<port>[0-9]{1,5}))?$/D', $host, $matches) ||

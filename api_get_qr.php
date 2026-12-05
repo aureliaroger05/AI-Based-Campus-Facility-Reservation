@@ -1,5 +1,4 @@
 <?php
-// API endpoint to get reservation QR code data
 require_once 'config.php';
 require_once 'auth.php';
 
@@ -38,14 +37,27 @@ if (!isAdmin() && (int)$res['user_id'] !== (int)$_SESSION['user_id']) {
 
 // Generate/check QR code
 if (
-    !empty($res['checkin_token']) &&
     !empty($res['qr_code_path']) &&
     $_SERVER['REQUEST_METHOD'] === 'GET'
 ) {
-    require_once __DIR__ . '/qrcode.php';
-    $qrFilePath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $res['qr_code_path']);
-    if (generateReservationQR($id, $qrFilePath, $res['checkin_token'])) {
-        $res['qr_code_path'] = str_replace('\\', '/', $res['qr_code_path']);
+    // Ensure checkin_token exists (needed for QR generation)
+    if (empty($res['checkin_token']) && isLoggedIn() && (isAdmin() || (int)$res['user_id'] === (int)$_SESSION['user_id'])) {
+        $res['checkin_token'] = bin2hex(random_bytes(32));
+        $saveToken = $pdo->prepare('UPDATE reservations SET checkin_token = ? WHERE id = ? AND checkin_token IS NULL');
+        $saveToken->execute([$res['checkin_token'], $id]);
+        if ($saveToken->rowCount() === 0) {
+            $readToken = $pdo->prepare('SELECT checkin_token FROM reservations WHERE id = ?');
+            $readToken->execute([$id]);
+            $res['checkin_token'] = (string)$readToken->fetchColumn();
+        }
+    }
+
+    if (!empty($res['checkin_token'])) {
+        require_once __DIR__ . '/qrcode.php';
+        $qrFilePath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $res['qr_code_path']);
+        if (generateReservationQR($id, $qrFilePath, $res['checkin_token'])) {
+            $res['qr_code_path'] = str_replace('\\', '/', $res['qr_code_path']);
+        }
     }
 }
 
