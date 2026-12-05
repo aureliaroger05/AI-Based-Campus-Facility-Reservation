@@ -65,8 +65,9 @@ $qrFilePath = !empty($res['qr_code_path'])
     ? __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $res['qr_code_path'])
     : '';
 $qrAssetUrl = $res['qr_code_path'] ?? '';
+// Use path that works from admin/ directory
 if ($qrFilePath !== '' && is_file($qrFilePath)) {
-    $qrAssetUrl .= '?v=' . (int)filemtime($qrFilePath);
+    $qrAssetUrl = '../' . $res['qr_code_path'] . '?v=' . (int)filemtime($qrFilePath);
 }
 
 $reservationStart = $res['start_time'] ?? '';
