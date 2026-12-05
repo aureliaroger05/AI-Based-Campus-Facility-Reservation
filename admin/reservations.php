@@ -204,7 +204,7 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
                     <td>
                         <?php
                         if (!empty($r['qr_code_path'])) {
-                            echo '<a href="../view_res.php?id=' . (int)$r['id'] . '" target="_blank" rel="noopener">View QR</a>';
+                            echo '<button type="button" class="btn btn-sm btn-outline-primary" data-qr-reservation-id="' . (int)$r['id'] . '"><i class="bi bi-qr-code me-1"></i>View QR</button>';
                         } else {
                             echo 'N/A';
                         }
@@ -321,7 +321,7 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
                     </td>
                     <td>
                         <?php if (!empty($r['qr_code_path'])): ?>
-                            <a href="../view_res.php?id=<?php echo (int)$r['id']; ?>" target="_blank" rel="noopener">View QR</a>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-qr-reservation-id="<?php echo (int)$r['id']; ?>"><i class="bi bi-qr-code me-1"></i>View QR</button>
                         <?php else: ?>
                             N/A
                         <?php endif; ?>
@@ -343,6 +343,144 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
     <a href="index.php" class="btn btn-secondary">← Back to Dashboard</a>
 </div>
 </main>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrModalLabel"><i class="bi bi-qr-code me-2"></i>Reservation QR Code</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="qrModalContent" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading QR code...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a id="qrModalDownload" class="btn btn-outline-primary" href="#" download style="display: none;">
+                    <i class="bi bi-download me-2"></i>Download QR
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const qrModal = document.getElementById('qrModal');
+    const qrModalContent = document.getElementById('qrModalContent');
+    const qrModalDownload = document.getElementById('qrModalDownload');
+    const qrModalLabel = document.getElementById('qrModalLabel');
+    let modalInstance = null;
+
+    // Initialize Bootstrap modal
+    if (qrModal && window.bootstrap) {
+        modalInstance = new bootstrap.Modal(qrModal);
+    }
+
+    // Handle all "View QR" buttons/links
+    document.querySelectorAll('[data-qr-reservation-id]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            const reservationId = this.getAttribute('data-qr-reservation-id');
+            openQrModal(reservationId);
+        });
+    });
+
+    async function openQrModal(reservationId) {
+        // Show loading state
+        qrModalContent.innerHTML = `
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading QR code...</p>
+        `;
+        qrModalDownload.style.display = 'none';
+        qrModalLabel.innerHTML = '<i class="bi bi-qr-code me-2"></i>Reservation QR Code';
+
+        if (modalInstance) {
+            modalInstance.show();
+        }
+
+        try {
+            const response = await fetch('../api_get_qr.php?id=' + encodeURIComponent(reservationId));
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to load QR code');
+            }
+
+            // Format status badge
+            let statusClass = 'secondary';
+            const status = data.status;
+            if (['confirmed', 'on going', 'used'].includes(status)) statusClass = 'success';
+            else if (status === 'cancelled') statusClass = 'danger';
+            else if (status === 'pending') statusClass = 'warning text-dark';
+            else if (status === 'unused') statusClass = 'secondary';
+
+            // Build modal content
+            let html = `
+                <div class="reservation-view-card-content">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="mb-1">Reservation #${data.id}</h6>
+                            <span class="badge bg-${statusClass}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>
+                        </div>
+                    </div>
+                    <dl class="row reservation-view-details">
+                        <dt class="col-sm-4">Facility</dt><dd class="col-sm-8">${escapeHtml(data.facility)}</dd>
+                        <dt class="col-sm-4">Date</dt><dd class="col-sm-8">${escapeHtml(data.date_formatted)}</dd>
+                        <dt class="col-sm-4">Time</dt><dd class="col-sm-8">${escapeHtml(data.start_time)} - ${escapeHtml(data.end_time)}</dd>
+                        <dt class="col-sm-4">Purpose</dt><dd class="col-sm-8">${escapeHtml(data.purpose)}</dd>
+                        <dt class="col-sm-4">Reserved by</dt><dd class="col-sm-8">${escapeHtml(data.full_name)} (${escapeHtml(data.username)})</dd>
+                    </dl>
+            `;
+
+            if (data.has_qr && data.qr_code_url) {
+                html += `
+                    <div class="reservation-qr-panel mt-3">
+                        <h6><i class="bi bi-qr-code me-2"></i>Reservation QR</h6>
+                        <img class="reservation-qr-image" src="${escapeHtml(data.qr_code_url)}" alt="Reservation QR code">
+                        <p class="mb-0 text-muted">Show this code when checking in to the facility.</p>
+                    </div>
+                `;
+                qrModalDownload.href = data.qr_code_url;
+                qrModalDownload.style.display = 'inline-flex';
+            } else {
+                html += `
+                    <div class="reservation-qr-panel mt-3 text-center text-muted">
+                        <i class="bi bi-qr-code-scan fs-1"></i>
+                        <p class="mt-2 mb-0">The QR code for this reservation is currently unavailable.</p>
+                    </div>
+                `;
+                qrModalDownload.style.display = 'none';
+            }
+
+            html += '</div>';
+            qrModalContent.innerHTML = html;
+
+        } catch (error) {
+            qrModalContent.innerHTML = `
+                <div class="text-center text-danger">
+                    <i class="bi bi-exclamation-triangle fs-1"></i>
+                    <p class="mt-2">${escapeHtml(error.message)}</p>
+                </div>
+            `;
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+});
+</script>
 
 <div style="height: 1px;"></div>
 <?php require '../footer.php'; ?>
