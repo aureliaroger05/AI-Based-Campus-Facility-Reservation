@@ -75,9 +75,9 @@ if ($reservationStart === '' || $reservationStart === '00:00:00') {
     $reservationStart = $res['reserve_time'] ?? '';
 }
 $reservationEnd = $res['end_time'] ?? '';
-$reservationStartLabel = $reservationStart !== '' ? date('g:i A', strtotime($reservationStart)) : '—';
+$reservationStartLabel = $reservationStart !== '' ? date('H:i', strtotime($reservationStart)) : '—';
 $reservationEndLabel = $reservationEnd !== '' && $reservationEnd !== '00:00:00'
-    ? date('g:i A', strtotime($reservationEnd))
+    ? date('H:i', strtotime($reservationEnd))
     : '—';
 
 $reserverName = trim((string)($res['full_name'] ?? ''));

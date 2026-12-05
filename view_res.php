@@ -175,9 +175,9 @@ if ($reservationStart === '' || $reservationStart === '00:00:00') {
     $reservationStart = $res['reserve_time'] ?? '';
 }
 $reservationEnd = $res['end_time'] ?? '';
-$reservationStartLabel = $reservationStart !== '' ? date('g:i A', strtotime($reservationStart)) : '—';
+$reservationStartLabel = $reservationStart !== '' ? date('H:i', strtotime($reservationStart)) : '—';
 $reservationEndLabel = $reservationEnd !== '' && $reservationEnd !== '00:00:00'
-    ? date('g:i A', strtotime($reservationEnd))
+    ? date('H:i', strtotime($reservationEnd))
     : '—';
 $reservationDate = DateTimeImmutable::createFromFormat('!Y-m-d', (string)($res['reserve_date'] ?? ''));
 $reservationDateLabel = $reservationDate ? $reservationDate->format('F j, Y') : (string)($res['reserve_date'] ?? '—');
@@ -233,8 +233,8 @@ $body_class = 'reservation-view-page';
                 <?php else: ?>
                     <span class="qr-checkin-check qr-checkin-check-warning"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
                     <h1>Check-in not available yet</h1>
-                    <p>This reservation starts at <strong><?php echo htmlspecialchars(date('g:i A', strtotime($startTime)), ENT_QUOTES, 'UTF-8'); ?></strong>.</p>
-                    <p class="text-muted">Current time: <?php echo htmlspecialchars(date('g:i A', strtotime($currentTime)), ENT_QUOTES, 'UTF-8'); ?> (Manila)</p>
+<p>This reservation starts at <strong><?php echo htmlspecialchars(date('H:i', strtotime($startTime)), ENT_QUOTES, 'UTF-8'); ?></strong>.</p>
+<p class="text-muted">Current time: <?php echo htmlspecialchars(date('H:i', strtotime($currentTime)), ENT_QUOTES, 'UTF-8'); ?> (Manila)</p>
                 <?php endif; ?>
             <?php else: ?>
                 <span class="qr-checkin-check qr-checkin-check-warning"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></span>

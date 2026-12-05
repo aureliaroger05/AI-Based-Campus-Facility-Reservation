@@ -260,11 +260,11 @@ require '../header.php';
                                                 <?php foreach ($dayRows as $row): ?>
                                                 <tr>
                                                     <td><?php echo htmlspecialchars(date('M j, Y', strtotime($row['class_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td>
-                                                        <?php echo htmlspecialchars(date('g:i A', strtotime($row['start_time'])), ENT_QUOTES, 'UTF-8'); ?>
-                                                        –
-                                                        <?php echo htmlspecialchars(date('g:i A', strtotime($row['end_time'])), ENT_QUOTES, 'UTF-8'); ?>
-                                                    </td>
+<td>
+    <?php echo htmlspecialchars(date('H:i', strtotime($row['start_time'])), ENT_QUOTES, 'UTF-8'); ?>
+    –
+    <?php echo htmlspecialchars(date('H:i', strtotime($row['end_time'])), ENT_QUOTES, 'UTF-8'); ?>
+</td>
                                                     <td><?php echo htmlspecialchars($row['facility_name'], ENT_QUOTES, 'UTF-8'); ?></td>
                                                     <td><?php echo htmlspecialchars($row['subject'], ENT_QUOTES, 'UTF-8'); ?></td>
                                                     <td>
