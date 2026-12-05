@@ -436,27 +436,37 @@
     <script>
     // QR Modal functionality
     (function () {
+        console.log('[QR Modal Profile] Script loaded');
         const qrModal = document.getElementById('qrModal');
         const qrModalContent = document.getElementById('qrModalContent');
         const qrModalDownload = document.getElementById('qrModalDownload');
         const qrModalLabel = document.getElementById('qrModalLabel');
         let modalInstance = null;
 
+        console.log('[QR Modal Profile] Elements:', { qrModal: !!qrModal, qrModalContent: !!qrModalContent, qrModalDownload: !!qrModalDownload, qrModalLabel: !!qrModalLabel });
+
         // Initialize Bootstrap modal
         if (qrModal && window.bootstrap) {
             modalInstance = new bootstrap.Modal(qrModal);
+            console.log('[QR Modal Profile] Bootstrap modal initialized');
+        } else {
+            console.warn('[QR Modal Profile] Bootstrap not available or modal element missing');
         }
 
         // Handle all "View QR" buttons/links
-        document.querySelectorAll('[data-qr-reservation-id]').forEach(function (el) {
+        const qrButtons = document.querySelectorAll('[data-qr-reservation-id]');
+        console.log('[QR Modal Profile] Found buttons:', qrButtons.length);
+        qrButtons.forEach(function (el) {
             el.addEventListener('click', function (e) {
                 e.preventDefault();
                 const reservationId = this.getAttribute('data-qr-reservation-id');
+                console.log('[QR Modal Profile] Button clicked, reservationId:', reservationId);
                 openQrModal(reservationId);
             });
         });
 
         async function openQrModal(reservationId) {
+            console.log('[QR Modal Profile] Opening modal for reservation:', reservationId);
             // Show loading state
             qrModalContent.innerHTML = `
                 <div class="spinner-border text-primary" role="status">
@@ -472,8 +482,12 @@
             }
 
             try {
-                const response = await fetch('api_get_qr.php?id=' + encodeURIComponent(reservationId));
+                const url = 'api_get_qr.php?id=' + encodeURIComponent(reservationId);
+                console.log('[QR Modal Profile] Fetching:', url);
+                const response = await fetch(url);
+                console.log('[QR Modal Profile] Response status:', response.status);
                 const data = await response.json();
+                console.log('[QR Modal Profile] Response data:', data);
 
                 if (!response.ok) {
                     throw new Error(data.error || 'Failed to load QR code');
@@ -506,10 +520,11 @@
                 `;
 
                 if (data.has_qr && data.qr_code_url) {
+                    console.log('[QR Modal Profile] QR URL:', data.qr_code_url);
                     html += `
                         <div class="reservation-qr-panel mt-3">
                             <h6><i class="bi bi-qr-code me-2"></i>Reservation QR</h6>
-                            <img class="reservation-qr-image" src="${escapeHtml(data.qr_code_url)}" alt="Reservation QR code">
+                            <img class="reservation-qr-image" src="${escapeHtml(data.qr_code_url)}" alt="Reservation QR code" onload="console.log('[QR Modal Profile] Image loaded')" onerror="console.error('[QR Modal Profile] Image failed to load:', this.src)">
                             <p class="mb-0 text-muted">Show this code when checking in to the facility.</p>
                         </div>
                     `;
@@ -529,6 +544,7 @@
                 qrModalContent.innerHTML = html;
 
             } catch (error) {
+                console.error('[QR Modal Profile] Error:', error);
                 qrModalContent.innerHTML = `
                     <div class="text-center text-danger">
                         <i class="bi bi-exclamation-triangle fs-1"></i>
