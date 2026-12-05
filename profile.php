@@ -368,9 +368,14 @@
                 if ($reservationStart === '' || $reservationStart === '00:00:00') {
                     $reservationStart = $r['reserve_time'] ?? '';
                 }
+                if ($reservationStart !== '' && $reservationStart !== '00:00:00') {
+                    $reservationStart = date('g:i A', strtotime($reservationStart));
+                }
                 $reservationEnd = $r['end_time'] ?? '';
                 if ($reservationEnd === '00:00:00') {
                     $reservationEnd = '—';
+                } elseif ($reservationEnd !== '') {
+                    $reservationEnd = date('g:i A', strtotime($reservationEnd));
                 }
                 ?>
                 <tr>
