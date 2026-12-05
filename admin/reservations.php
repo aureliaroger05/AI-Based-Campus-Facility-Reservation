@@ -370,7 +370,8 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
     </div>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    // QR Modal functionality - runs on each SPA view load via runPageScripts()
+    (function () {
         const qrModal = document.getElementById('qrModal');
         const qrModalContent = document.getElementById('qrModalContent');
         const qrModalDownload = document.getElementById('qrModalDownload');
@@ -478,7 +479,7 @@ $reservationHistoryByMonth = $groupReservationsByMonth($reservationHistory, true
             div.textContent = text;
             return div.innerHTML;
         }
-    });
+    })();
     </script>
 </main>
 
