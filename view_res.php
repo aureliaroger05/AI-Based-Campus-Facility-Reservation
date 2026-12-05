@@ -94,11 +94,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_used'])) {
 
     try {
         $pdo->beginTransaction();
-        $lock = $pdo->prepare('SELECT status FROM reservations WHERE id = ? AND checkin_token = ? FOR UPDATE');
+        $lock = $pdo->prepare('SELECT status, start_time FROM reservations WHERE id = ? AND checkin_token = ? FOR UPDATE');
         $lock->execute([$id, $res['checkin_token']]);
         $lockedReservation = $lock->fetch();
 
+        // Check if reservation is confirmed and start time has been reached
+        $canCheckIn = false;
         if ($lockedReservation && $lockedReservation['status'] === 'confirmed') {
+            $manilaNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
+            $currentTime = $manilaNow->format('H:i:s');
+            $startTime = $lockedReservation['start_time'] ?? '00:00:00';
+            if ($startTime !== '00:00:00' && $currentTime >= $startTime) {
+                $canCheckIn = true;
+            }
+        }
+
+        if ($canCheckIn) {
             $markUsed = $pdo->prepare("UPDATE reservations SET status = 'on going', usage_confirmed = 1 WHERE id = ? AND status = 'confirmed'");
             $markUsed->execute([$id]);
             $checkinResult = $markUsed->rowCount() === 1 ? 'on going' : 'unavailable';
@@ -201,17 +212,30 @@ $body_class = 'reservation-view-page';
                 <h1>Already checked in</h1>
                 <p>This reservation was already checked in.</p>
             <?php elseif ($res['status'] === 'confirmed' && $checkinResult === ''): ?>
-                <span class="qr-checkin-spinner" aria-hidden="true"></span>
-                <h1>Checking you in…</h1>
-                <p>Please wait a moment.</p>
-                <form id="reservation-checkin-form" method="post" hidden>
-                    <input type="hidden" name="reservation_id" value="<?php echo $id; ?>">
-                    <input type="hidden" name="checkin_token" value="<?php echo htmlspecialchars($providedQrToken, ENT_QUOTES, 'UTF-8'); ?>">
-                    <input type="hidden" name="mark_used" value="1">
-                </form>
-                <script>
-                    document.getElementById('reservation-checkin-form').requestSubmit();
-                </script>
+                <?php
+                $manilaNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
+                $currentTime = $manilaNow->format('H:i:s');
+                $startTime = $res['start_time'] ?? '00:00:00';
+                $startTimeMet = ($startTime !== '00:00:00' && $currentTime >= $startTime);
+                ?>
+                <?php if ($startTimeMet): ?>
+                    <span class="qr-checkin-spinner" aria-hidden="true"></span>
+                    <h1>Checking you in…</h1>
+                    <p>Please wait a moment.</p>
+                    <form id="reservation-checkin-form" method="post" hidden>
+                        <input type="hidden" name="reservation_id" value="<?php echo $id; ?>">
+                        <input type="hidden" name="checkin_token" value="<?php echo htmlspecialchars($providedQrToken, ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="mark_used" value="1">
+                    </form>
+                    <script>
+                        document.getElementById('reservation-checkin-form').requestSubmit();
+                    </script>
+                <?php else: ?>
+                    <span class="qr-checkin-check qr-checkin-check-warning"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                    <h1>Check-in not available yet</h1>
+                    <p>This reservation starts at <strong><?php echo htmlspecialchars(date('g:i A', strtotime($startTime)), ENT_QUOTES, 'UTF-8'); ?></strong>.</p>
+                    <p class="text-muted">Current time: <?php echo htmlspecialchars(date('g:i A', strtotime($currentTime)), ENT_QUOTES, 'UTF-8'); ?> (Manila)</p>
+                <?php endif; ?>
             <?php else: ?>
                 <span class="qr-checkin-check qr-checkin-check-warning"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></span>
                 <h1>Check-in unavailable</h1>
